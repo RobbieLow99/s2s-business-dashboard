@@ -707,6 +707,33 @@ html, body, *, *::before, *::after, svg text { font-family: var(--font) !importa
 @media (max-width: 600px) { .since.setter-strip { grid-template-columns: repeat(2, 1fr); } .setter-strip > div:first-child { grid-column: 1 / -1; } .setter-table th:nth-child(4), .setter-table td:nth-child(4) { display: none; } .setter-table th:nth-child(n+2), .setter-table td:nth-child(n+2) { display: table-cell; } .setter-table td, .setter-table th { padding: 8px 5px; font-size: 12px; } .setter-table th:nth-child(4), .setter-table td:nth-child(4) { display: none; } }
 .ch-switches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; } .ch-sw { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: 12px; background: rgba(255,255,255,.03); border: 1px solid var(--line, rgba(255,255,255,.1)); cursor: pointer; } .ch-sw span { display: flex; flex-direction: column; gap: 2px; } .ch-sw b { font-size: 14px; color: var(--fg); } .ch-sw small { font-size: 11px; color: var(--fg-2); } .ch-sw input { position: absolute; opacity: 0; pointer-events: none; } .ch-sw i { flex: none; position: relative; width: 44px; height: 26px; border-radius: 13px; background: rgba(255,255,255,.15); transition: background .15s; } .ch-sw i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform .15s; } .ch-sw input:checked + i { background: var(--accent); } .ch-sw input:checked + i::after { transform: translateX(18px); } .ch-sw input:focus-visible + i { outline: 2px solid var(--accent); outline-offset: 2px; } .ch-sw.locked { cursor: default; opacity: .75; }
 @media (max-width: 700px) { .ch-switches { grid-template-columns: 1fr; } }
+
+/* 3 Dec: phone pass (Robbie: "clunky, text cropped") */
+.tab .t-short { display: none; }
+@media (max-width: 600px) {
+  .top { position: sticky; }
+  .top-row { padding-block: 8px 6px !important; gap: 6px !important; }
+  .brand-text .brand-kicker { display: none; }
+  .brand-text b.biz-name { font-size: 15px !important; -webkit-line-clamp: 1 !important; }
+  .top-right .btn-ghost { padding: 6px 10px; font-size: 12px; }
+  .top-left { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
+  .top-left .back-btn { padding: 4px 9px; font-size: 11px; }
+  .tabs { padding-bottom: 6px !important; }
+  .tab { padding: 8px 2px !important; font-size: 12.5px !important; white-space: nowrap !important; }
+  .tab .t-long { display: none; } .tab .t-short { display: inline; }
+  .seg button { white-space: nowrap; overflow: hidden; }
+  .since:has(> .since-when:first-child):has(> div:nth-child(5):last-child) > div { flex-basis: 45%; } /* 4 figures: 2 x 2, not 3 + 1 */
+  .ch-table .l-total { background: rgba(140,82,255,.3); } .ch-table .l-total td { background: transparent !important; border: 0 !important; }
+  .ads5, .ads5 tbody { display: block; } .ads5 thead { display: none; }
+  .ads5 tr { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px 10px; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+  .ads5 td { display: block; padding: 0 !important; border: 0 !important; text-align: left !important; width: auto !important; white-space: normal; }
+  .ads5 td:first-child { grid-column: 1 / -1; }
+  .ads5 td:nth-child(2)::before { content: "Spend"; } .ads5 td:nth-child(3)::before { content: "Leads"; } .ads5 td:nth-child(4)::before { content: "Cost per lead"; }
+  .ads5 td:nth-child(2)::before, .ads5 td:nth-child(3)::before, .ads5 td:nth-child(4)::before { display: block; font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--fg-3); }
+  .ads5 td:nth-child(5) { grid-column: 1 / -1; } .ads5 td:nth-child(5):empty { display: none; }
+  .ads5 td .pill { white-space: normal; }
+  .ch-sw input { width: 0; height: 0; }
+}
 </style>
 </head>
 <body>
@@ -1098,7 +1125,7 @@ function render() {
       <div class="top-left">${S.viewing ? `<button class="back-btn" id="back" aria-label="Back to all coaches">‹ All coaches</button><button class="back-btn preview-btn${S.coachPreview ? " on" : ""}" id="coach-preview" aria-pressed="${!!S.coachPreview}">${S.coachPreview ? "Coach preview on" : "Preview as coach"}</button>` : ""}</div>
       <div class="brand"><div class="brand-text"><span class="brand-kicker">Systems to Scale</span><b class="biz-name">${esc(S.viewing || !me.is_admin ? displayName(c) : S.tab === "s2s" ? "Your business" : S.tab === "s2sads" ? "Your advertising" : S.tab === "manage" ? "Coaches & links" : "Your coaches")}</b></div></div>
       <div class="top-right"><button class="btn-ghost" id="logout">Log out</button></div></div>
-    <nav class="tabs" role="tablist">${tabs.map(([k, l]) => `<button class="tab" role="tab" data-tab="${k}" aria-selected="${S.tab === k || (S.tab === "manage" && k === "admin")}">${l}</button>`).join("")}</nav></div></header>
+    <nav class="tabs" role="tablist">${tabs.map(([k, l]) => `<button class="tab" role="tab" data-tab="${k}" aria-selected="${S.tab === k || (S.tab === "manage" && k === "admin")}">${({ "Marketing Stats": "Marketing", "Business Log": "Log", "My business": "Business" })[l] ? `<span class="t-long">${l}</span><span class="t-short">${({ "Marketing Stats": "Marketing", "Business Log": "Log", "My business": "Business" })[l]}</span>` : l}</button>`).join("")}</nav></div></header>
   ${S.coachPreview ? `<div class="wrap"><div class="preview-banner"><b>Coach preview.</b> This is what ${esc(displayName(c))} sees, input boxes and all. Nothing you type here is saved.</div></div>` : ""}<main class="wrap" id="main"></main>`;
   app.querySelectorAll(".tab").forEach(b => b.addEventListener("click", () => { S.tab = b.dataset.tab; render(); scrollTo(0, 0); }));
   document.getElementById("logout").addEventListener("click", () => { try { localStorage.removeItem("s2s_dash_code"); } catch (e) {} Object.assign(S, { code: null, me: null, admin: null, viewing: null }); renderLogin(); });
@@ -1450,7 +1477,7 @@ function detailFunnel(box, M) {
   <div class="funnel">${steps.map(s => {
     const v = s.k ? D[s.k] : null, r = s.k ? rag(s.k, v, T) : "none", now = cur[s.f], isLeak = s.k && s.k === leak;
     return `<div class="f-row ${isLeak ? "leak" : ""}"><span class="f-label">${s.l}${prev ? ` <span class="f-delta">${delta(now, prev[s.f], "high")}</span>` : ""}</span><div class="f-track"><div class="f-bar" style="width:${Math.min(100, now / topV * 100)}%"></div></div><span class="f-val">${fmt(now, "int")}</span>
-      <span class="f-rate">${s.k ? `${v > 100 ? `<span class="pill none" title="More people reached this step than the one before">skipped the step before*</span>` : unrel(s.k) ? `<span class="pill none" title="Most of these aren't marked showed or no-show">not marked yet</span>` : `<span class="pill ${r}" title="Target ${esc(tgt(T[s.k]))}">${fmt(v, "pct")} ${STEP_WORDS[s.k] || ""}</span>`}` : ""}</span></div>
+      <span class="f-rate">${s.k ? `${v > 100 ? `<span class="pill none" title="More people reached this step than the one before">skipped the step before*</span>` : unrel(s.k) ? `<span class="pill none" title="Most of these aren't marked showed or no-show">not marked yet</span>` : `<span class="pill ${freshFlow ? "none" : r}" title="Target ${esc(tgt(T[s.k]))}">${fmt(v, "pct")} ${STEP_WORDS[s.k] || ""}</span>`}` : ""}</span></div>
 `;
   }).join("")}</div>${steps.some(x => x.k && D[x.k] > 100) ? `<p class="tiny ret-note">* More people reached this step than the one before it, because some come in a different way (for example a trial booked without a call first). So it can't be shown as a %.</p>` : ""}${leakStep && M.iss[0]?.key !== leakStep.k ? `<div class="leak-note"><b>Fix this first: ${esc(T[leakStep.k].label)} ${fmt(D[leakStep.k], "pct")} (target ${fmt(T[leakStep.k].good, "pct")}).</b> ${esc(ADVICE[leakStep.k])}${/show_rate/.test(leakStep.k) && n(M.info.unmarked_calls) + n(M.info.unmarked_trials) >= 5 ? ` <i>${n(M.info.unmarked_calls) + n(M.info.unmarked_trials)} appointments unmarked, so it may be higher.</i>` : ""}</div>` : ""}${steps.some(x => x.k && unrel(x.k)) ? `<p class="tiny ret-note">Most of your ${steps.some(x => x.k === "call_show_rate" && unrel(x.k)) ? "calls" : "trials"} aren't marked showed or no-show in your CRM, so that show rate isn't judged yet. Mark them in the calendar and it will be.</p>` : ""}</div>${SP}`;
 }
@@ -1851,9 +1878,9 @@ function viewOverview(main) {
     main.querySelectorAll(".src-strip [data-ch]").forEach(b => b.addEventListener("click", () => { S.channel = b.dataset.ch; render(); scrollTo(0, 0); }));
   } else if (LSI?.status === "no_permission" && adminEx()) main.appendChild(el("p", "tiny live-note", "Lead source can't be read: this coach's CRM key needs View Contacts added."));
   const sec = el("section", "section divided", `<div class="section-head"><div><h2>Where your new members come from</h2><p class="lead-sub">Your ${esc(R.is7 ? "last 7 days" : R.label)}, with ▲▼ showing the change on the ${esc(vsLabel)} before.</p></div></div>
-    ${best ? `<div class="ch-boxes">${box(best, "good")}${worst ? box(worst, "bad") : ""}</div>` : `<div class="card key-stat"><span class="kpi-value">—</span><div><b>No new members logged yet</b><p class="tiny">Log your channels and your best one shows here</p></div></div>`}
+    ${best ? `<div class="ch-boxes">${box(best, "good")}${worst ? box(worst, "bad") : ""}</div>` : `<div class="card key-stat"><span class="kpi-value">—</span><div><b>No new members tracked yet</b><p class="tiny">${metaOn(c) && CH_TOGGLE.every(([k]) => k === "paid" || !chOn(c, k)) ? "Shows once your CRM tags where each new member came from. Nothing to do." : "Log your channels and your best one shows here"}</p></div></div>`}
     <div class="table-wrap ch-table"><table class="list-table"><thead><tr><th style="text-align:left">Channel</th>${cols.map(([l]) => `<th>${esc(l)}</th>`).join("")}</tr></thead><tbody>
-    ${rows.map(r => row(r, "click" + (r === best ? " row-best" : r === worst ? " row-worst" : ""), `data-ch="${r.k}"`)).join("")}${row(totals, "l-total", "")}</tbody></table></div>
+    ${rows.map(r => row(r, "click" + (r === best ? " row-best" : r === worst ? " row-worst" : ""), `data-ch="${r.k}"`)).join("")}${rows.length > 1 ? row(totals, "l-total", "") : ""}</tbody></table></div>
     <p class="tiny">MRR added = new members × ${fee ? `your ${fmt(fee, "gbp0")} average fee` : "your average fee"}. Cost per member = ad spend, SMS costs and referral rewards ÷ new members. Cold, warm and social outreach cost your time, not money.${!example && adSpend === null ? " Add your weekly ad spend to see paid ads." : ""}${partTot ? ` The total leaves out ${esc(untracked.map(r => r.name.toLowerCase()).join(" and "))} until your CRM shows who joined from ${untracked.length === 1 ? "it" : "them"}.` : ""}</p>`);
   main.appendChild(sec);
   sec.querySelectorAll("tr.click, .ch-box").forEach(tr => tr.addEventListener("click", () => { S.channel = tr.dataset.ch; render(); scrollTo(0, 0); }));
@@ -1913,7 +1940,7 @@ function paidAds(main, mode = "stats") {
     const bandLt = v => v >= 3 ? "good" : v >= 1 ? "ok" : "bad", bandFm = v => v >= 1 ? "good" : v >= 0.5 ? "ok" : "bad", bandCac = v => !worth ? "plain" : v <= worth * 0.5 ? "good" : v <= worth * 0.8 ? "ok" : "bad";
     const box = (kicker, cls, name, fig, tip) => `<div class="card ch-box big ${cls}"><span class="ch-kicker">${kicker}</span><b class="ch-name">${name}</b>${fig ? `<span class="ch-fig">${fig}</span>` : ""}<span class="ch-tip">${tip}</span></div>`;
     const ltvX = spend && pJoined !== null && adLtv ? pJoined * adLtv / spend : null;
-    const why = pJoined === null ? "Switch on lead source in your CRM" : spend === null ? "Add your ad spend in your Business Log" : "No new members from ads yet";
+    const why = pJoined === null ? "Needs lead source (Settings › What's connected)" : spend === null ? "Add your ad spend in your Business Log" : "No new members from ads yet";
     const fmCash = pJoined ? pJoined * A.fee : null, fmX = spend && fmCash ? fmCash / spend : null, fmBack = fmX ? Math.max(1, Math.ceil(1 / fmX)) : null;
     const b0 = fmX === null ? box("First-month ROAS", "plain", "—", "", why)
       : box("First-month ROAS", bandFm(fmX), xFmt(fmX), `${fmt(fmCash, "gbp0")} back from ${fmt(spend, "gbp0")}`, fmX >= 1 ? "Ads pay for themselves in month one" : `Takes about ${fmBack} months to get your money back`);
@@ -2014,7 +2041,7 @@ function realAdSection(c) {
     <tr><td><b>All ads${ads.length > shown.length ? ` (${ads.length})` : ""}</b></td><td><b>${money(T.spend)}</b></td><td><b>${T.leads}</b></td><td><b>${avg ? money(avg) : "—"}</b></td><td></td></tr>
     </tbody></table></div>
     ${ads.length > 5 ? `<p class="tiny" style="text-align:center"><button type="button" class="refresh-btn" id="all-ads">${S.allAds ? "Show top 5 only" : `Show all ${ads.length} ads`}</button></p>` : ""}
-    <p class="tiny ret-note">Live ads first, then by spend. Leads are Meta's own count (form fills). Each verdict compares the ad with your average cost per lead (${avg ? money(avg) : "—"}). "Tired" means the same parents have seen it too often: time for a new ad.</p>`);
+    <p class="tiny ret-note">Live ads first, then by spend. Leads are Meta's own count (form fills) over the last 28 days, so they can differ a little from Results above, which counts whole weeks and the leads that reached your CRM. Each verdict compares the ad with your average cost per lead (${avg ? money(avg) : "—"}). "Tired" means the same parents have seen it too often: time for a new ad.</p>`);
   sec.querySelector("#all-ads")?.addEventListener("click", () => { S.allAds = !S.allAds; render(); });
   return sec;
 }
@@ -2753,7 +2780,7 @@ function viewSettings(main) {
   ${card("What's connected", "", `<div class="set-conn">${[
     ["none", "Booking flow", adm ? "Set below" : "Set by Robbie", `${flowLabel}. It has to match the automations in your CRM, so Robbie changes it.${flowLast ? ` Last changed ${shortDate(flowLast.at)}.` : ""}`],
     sy ? ["good", "CRM", `Synced ${ago(c.last_sync)}`, "Members, MRR, leads and your funnel fill themselves."] : c.crm_connected ? ["ok", "CRM", "Waiting for first sync", "Your numbers will appear after the first overnight sync."] : ["none", "CRM", "Not connected", "You type your weekly and monthly numbers in the Business Log until it is."],
-    lsOn ? ["good", "Lead source", "On", "Booked, Showed up and New members for each channel come from your CRM, so the Business Log only asks for your daily work."] : ["none", "Lead source", "Not yet", "Turns on by itself once your CRM tags a new lead with where it came from. Until then, type Booked, Showed up and New members in the Business Log each Monday."],
+    lsOn ? ["good", "Lead source", "On", "Booked, Showed up and New members for each channel come from your CRM, so the Business Log only asks for your daily work."] : ["none", "Lead source", "Not yet", "Turns on by itself once your CRM tags a new lead with where it came from. Then bookings and new members show for each channel."],
     metaOn(c) ? ["good", "Meta ads", `Synced ${ago(c.meta.synced_at)}`, "Ad spend and every ad's results come straight from your Meta ad account every night."]
       : c.meta?.error ? ["bad", "Meta ads", "Can't read it yet", esc(c.meta.error)]
       : ["none", "Meta ads", "Not connected yet", "Share your ad account with Systems to Scale (view-only) and it fills itself. Until then, type your ad spend each Monday in the Business Log."],
