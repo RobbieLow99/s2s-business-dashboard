@@ -1328,7 +1328,7 @@ function viewDash(main) {
     PC && PC.now ? card("Monthly churn", PC.now.churn.toFixed(1) + "%", churnVs(PC), churnTone(PC.now.churn, PC.now.start), "")
       : card("Monthly churn", "—", "", "", ""),
   ].join("");
-  main.appendChild(el("section", `verdict ${V.cls}`, `<div class="v-main">
+  const vSec = main.appendChild(el("section", `verdict ${V.cls}`, `<div class="v-main">
     <div class="v-figs">${row}</div>
     </div>`));
 
@@ -1349,7 +1349,7 @@ function viewDash(main) {
 
   // 3. fix this first
   const top3 = iss.slice(0, 3);
-  main.appendChild(el("section", "section divided", `<div class="section-head"><div><h2>This week's priorities</h2><p class="lead-sub">Always live, ranked by money at stake. Clears as you go.${startedOn(c) && startedOn(c) > iso(addDays(new Date(), -60)) ? ` ${CALLS_FROM_CRM ? "Calls and appointments" : "Appointments"} count from ${shortDate(startedOn(c))}, the day you started.` : !startedOn(c) ? " Calls and appointments start counting the day the dashboard is first opened." : ""}</p></div></div>
+  vSec.after(el("section", "section divided prio-top", `<div class="section-head"><div><h2>This week's priorities</h2><p class="lead-sub">Always live, ranked by money at stake. Clears as you go.${startedOn(c) && startedOn(c) > iso(addDays(new Date(), -60)) ? ` ${CALLS_FROM_CRM ? "Calls and appointments" : "Appointments"} count from ${shortDate(startedOn(c))}, the day you started.` : !startedOn(c) ? " Calls and appointments start counting the day the dashboard is first opened." : ""}</p></div></div>
     ${clearedProgress(M)}${top3.length ? `<div class="prio-list">${top3.map((p, i) => `<div class="hero-fix ${p.sev} ${i ? "small" : ""}"><span class="prio-n">${i + 1}</span><div><h2>${esc(p.title)}</h2><p>${esc(p.body)}</p>${crmLink(M.c, p.key) ? `<a class="crm-link" href="${crmLink(M.c, p.key)}" target="_blank" rel="noopener">${crmLabel(p.key)}</a>` : ""}</div></div>`).join("")}</div>`
       : (() => { const R4 = periodRange("4w"), r4 = inRange(rows, R4.from, R4.to), uk = ["call_show_rate", "show_rate"].filter(k => (k !== "call_show_rate" || c.flow !== "nocall") && showUnreliable(r4, k));
         return uk.length ? `<div class="hero-fix ok"><div><h2>Nothing urgent right now</h2><p>One thing can't be judged yet: most of your ${uk.includes("call_show_rate") ? "calls" : "trials"} aren't marked showed or no-show in your CRM. Mark each one in the calendar on the day and your show rate gets checked here.</p></div></div>`
@@ -1415,7 +1415,7 @@ const churnVs = C => !C || !C.now || !C.before ? "" : `${C.now.churn <= C.before
 function retentionRow(M, PC) {
   const { RT, sy } = M; if (!sy || !PC || !PC.now) return null;
   const ch = PC.now.churn, stay = ch > 0 ? 100 / ch : null, fee = n(RT.fee);
-  return el("div", "ret-wrap", `<section class="since ret-strip"><div><b>${ch.toFixed(1)}%</b><span>Monthly churn</span><small>${esc(cap(PC.label))}${churnVs(PC) ? " · " + churnVs(PC) : ""}${churnNote(PC) ? "<br>" + churnNote(PC) : ""}</small></div><div><b>${stay === null ? "—" : stay.toFixed(1) + " months"}</b><span>Average stay</span><small>${stay === null ? "No cancellations in this period" : "If members keep leaving at this rate"}</small></div><div><b>${stay === null ? "—" : fmt(fee * stay, "gbp0")}</b><span>Lifetime value (revenue)</span><small>What a member pays you in total</small></div></section>`);
+  return el("div", "ret-wrap", `<section class="since ret-strip" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div><b>${stay === null ? "—" : stay.toFixed(1) + " months"}</b><span>Average stay</span><small>${stay === null ? "No cancellations in this period" : `At ${ch.toFixed(1)}% monthly churn`}</small></div><div><b>${stay === null ? "—" : fmt(fee * stay, "gbp0")}</b><span>Lifetime value (revenue)</span><small>What a member pays you in total</small></div></section>`);
 }
 function targetLine(M) {
   const p = el("p", "tiny target-line"); // only shown with no target: once set, the progress bar at the top carries the detail
@@ -1971,7 +1971,7 @@ function paidAds(main, mode = "stats") {
       ${line("First-month ROAS", "can you afford to keep spending?", fmX !== null ? `${fmt(fmCash, "gbp0")} first month ÷ ${fmt(spend, "gbp0")} ads · aim 1× or more` : why, fmX !== null ? xFmt(fmX) : "—", `${fmX !== null ? `Your ${ppl(pJoined)} paid you ${g0(fmCash)} in their first month. You spent ${g0(spend)}. So every £1 on ads came back as <b>${g1(fmX)}</b> within a month. ` : "How much of your ad spend comes back in the new members' first month. "}<ul class="how-bands"><li><i class="c-good"></i><span class="c-good">1× or more</span> ads pay for themselves straight away</li><li><i class="c-ok"></i><span class="c-ok">0.5× to 1×</span> you get it back in a month or two, so keep a month of ad spend in the bank</li><li><i class="c-bad"></i><span class="c-bad">Under 0.5×</span> ads will drain your cash</li></ul>`)}</div>
       <p class="tiny">${marginNote} ${A.RT.real ? `Average stay from your CRM${A.early ? ", early data, so treat as rough" : ""}${A.capped ? " (capped at 12 months)" : ""}.` : "Average stay is your estimate from Settings."} Tax isn't taken off: it comes out of profit at the end, which is why the limit is only a third.</p></details>` : "";
     const dash = v => v === null ? "—" : fmt(v, "int"), need = "Needs lead source";
-    const tiles = [["Ad spend", fmt(spend, "gbp0"), spend === null ? "Not entered yet" : cur.spend_weeks < cur.weeks ? `${cur.spend_weeks} of ${cur.weeks} weeks in` : ""], ["Leads", fmt(adLeads, "int"), cpl === null ? "" : `${fmt(cpl, "gbp")} each`], ["Booked", dash(pBooked), pBooked === null ? need : `${pctOf(pBooked, adLeads)} of leads`], ["Showed up", dash(pShowed), pShowed === null ? need : `${pctOf(pShowed, pBooked)} of bookings`], ["New members", dash(pJoined), pJoined === null ? need : `${pctOf(pJoined, pShowed)} joined`], ["MRR added", pJoined === null ? "—" : fmt(pJoined * fee, "gbp0"), pJoined === null ? need : `${fmt(pJoined, "int")} × ${fmt(fee, "gbp0")}`, pJoined && fee ? "ros-cell up" : ""]];
+    const tiles = [["Ad spend", fmt(spend, "gbp0"), spend === null ? "Not entered yet" : cur.spend_weeks < cur.weeks ? `${cur.spend_weeks} of ${cur.weeks} weeks in` : ""], ["Leads", fmt(adLeads, "int"), cpl === null ? "" : `${fmt(cpl, "gbp")} each`], ["Booked", dash(pBooked), pBooked === null ? need : `${pctOf(pBooked, adLeads)} of leads`], ["Showed up", dash(pShowed), pShowed === null ? need : `${pctOf(pShowed, pBooked)} of bookings`], ["New members", dash(pJoined), pJoined === null ? need : `${pctOf(pJoined, pShowed)} joined`], ["MRR added", pJoined === null ? "—" : fmt(pJoined * fee, "gbp0"), pJoined === null ? need : `${fmt(pJoined, "int")} × ${fmt(fee, "gbp0")}`, pJoined && fee ? "ros-cell up" : ""]].filter(t => t[2] !== need); // no lead source yet: show only what we know (3 Dec)
     const missing = !example && !readOnly() && !has(latestSpend(rows));
     const exToggle = S.me?.is_admin && !autoEx ? `<p class="tiny" style="text-align:right;margin:0 0 10px"><button type="button" class="refresh-btn" id="ad-ex">${S.adEx ? "Show real numbers" : "Show example numbers"}</button> <span class="muted">Only you see this button</span></p>` : "";
     if (example) main.appendChild(el("section", "section", `<div class="card example-flag"><b>Example numbers.</b> This is what this tab looks like once your ads are tracked. Your real numbers replace these as soon as you add your ad spend in your Business Log or switch on lead source in your CRM.</div>`));
@@ -1986,10 +1986,12 @@ function paidAds(main, mode = "stats") {
     };
     const vSub = vCls === "bad" ? leak() : vSub0;
     const head = el("section", "section", `${exToggle}<div class="section-head"><div><h2>Can I scale my ads?</h2><p class="lead-sub">${esc(periodName)}. Green on all three means raise your budget. Check it every Monday.</p></div></div>
-      <div class="scale-verdict ${vCls}" style="margin-bottom:14px"><span class="dot"></span><div>${vHead}<small>${vSub}</small></div></div>
-      <div class="ch-boxes three">${b1}${b2}${b0}</div>${howTo}`);
+      ${pJoined === null && !example ? `<div class="scale-verdict none"><span class="dot"></span><div>Not yet: needs to know which members came from ads<small>CAC, ROAS and your scale verdict switch on by themselves once your CRM tags a new lead with where it came from. Until then, judge your ads on cost per lead and the ad-by-ad verdicts below.</small></div></div>`
+      : `<div class="scale-verdict ${vCls}" style="margin-bottom:14px"><span class="dot"></span><div>${vHead}<small>${vSub}</small></div></div>
+      <div class="ch-boxes three">${b1}${b2}${b0}</div>${howTo}`}`);
     const nums = el("section", "section divided", `<div class="section-head"><div><h2>Results</h2></div></div>
-      <section class="since ch-strip" style="grid-template-columns:150px repeat(6, minmax(0, 1fr))"><div class="since-when">${esc(periodName)}</div>${tiles.map(([l, v, f, cls]) => `<div${cls ? ` class="${cls}"` : ""}><b>${v}</b><span>${l}</span>${f ? `<small>${f}</small>` : ""}</div>`).join("")}</section>
+      <section class="since ch-strip" style="grid-template-columns:150px repeat(${tiles.length}, minmax(0, 1fr))"><div class="since-when">${esc(periodName)}</div>${tiles.map(([l, v, f, cls]) => `<div${cls ? ` class="${cls}"` : ""}><b>${v}</b><span>${l}</span>${f ? `<small>${f}</small>` : ""}</div>`).join("")}</section>
+      ${pBooked === null ? `<p class="tiny">Bookings, show-ups and new members from ads appear here once your CRM tags new leads with where they came from.</p>` : ""}
       ${missing ? `<p class="post-compare"><b>Last week's ad spend isn't in yet.</b> Without it, these numbers are guesses. <button type="button" class="link-btn" id="ads-add">Add it now</button></p>` : ""}`);
     main.appendChild(head); main.appendChild(nums);
     head.querySelector("#ad-ex")?.addEventListener("click", () => { S.adEx = !S.adEx; render(); });
