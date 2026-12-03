@@ -734,6 +734,17 @@ html, body, *, *::before, *::after, svg text { font-family: var(--font) !importa
   .ads5 td .pill { white-space: normal; }
   .ch-sw input { width: 0; height: 0; }
 }
+
+/* 3 Dec: monthly money form, every box says what goes in */
+.mf-auto { padding: 12px 14px; border-radius: 12px; background: rgba(43,196,138,.08); border: 1px solid rgba(43,196,138,.3); font-size: 13px; color: var(--fg-2); line-height: 1.45; margin-bottom: 12px; } .mf-auto b { color: var(--fg); }
+.mf-how { font-size: 13px; color: var(--fg-2); margin: 0 0 14px; } .mf-how b { color: var(--fg); }
+.mf-grp { margin-bottom: 18px; } .mf-grp h4 { margin: 0; font-size: 15px; color: var(--fg); } .mf-sub { margin: 2px 0 10px; font-size: 12px; color: var(--fg-3); }
+.mf-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; }
+.mf { display: flex; flex-direction: column; gap: 6px; } .mf-l { font-weight: 700; font-size: 13px; color: var(--fg); } .mf-h { font-size: 12px; color: var(--fg-3); line-height: 1.4; }
+@media (max-width: 600px) { .mf-grid { grid-template-columns: 1fr; gap: 14px; } }
+/* 3 Dec: marketing sub-tabs share the width evenly, however many are on */
+.subnav { display: flex !important; justify-content: center; gap: 4px; overflow-x: auto; } .subnav button { flex: 1 1 0; text-align: center; }
+@media (max-width: 760px) { .subnav button { flex: 1 0 auto; } }
 </style>
 </head>
 <body>
@@ -2655,18 +2666,24 @@ function viewMoney(main, part) { // part "form" = Business Log › Business, "ta
   const crm = (c.crm_months || []).find(x => x.month === S.monthSel);
   const fields = [
     ...(sy ? [] : [{ k: "revenue", label: "Revenue taken (£)", help: "Everything that came in", money: true }, { k: "members_end", label: "Paying members at month end" }]),
-    { k: "other_revenue", label: sy ? "Revenue outside the CRM (£)" : "Other revenue (£)", help: "Cash, bank transfer, camps, 1-2-1s", money: true },
-    { k: "other_members", label: "Members paying outside the CRM", help: "Cash or bank transfer members" },
-    { k: "cost_venue", label: "Venue hire (£)", money: true }, { k: "cost_wages", label: "Coach wages (£)", money: true },
-    { k: "cost_software", label: "Software (£)", help: "CRM, apps, subscriptions", money: true },
-    { k: "cost_kit", label: "Kit and equipment (£)", money: true }, { k: "cost_other", label: "Other costs (£)", money: true },
+    { k: "other_revenue", g: "in", label: sy ? "Money taken outside the CRM (£)" : "Other money taken (£)", help: sy ? "The total that month that did NOT come through your CRM payment links: cash, bank transfers, camps, 1-2-1s, holiday clubs. Don't add CRM payments, they're already counted." : "Cash, bank transfers, camps, 1-2-1s.", money: true },
+    { k: "other_members", g: "in", label: "Members who pay you outside the CRM", help: "How many members pay by cash or bank transfer instead of the CRM. A number of people, not £. 0 if none." },
+    { k: "cost_venue", g: "out", label: "Venue hire (£)", help: "Everything you paid for pitches and halls that month. E.g. 4 weeks × £60 = £240.", money: true },
+    { k: "cost_wages", g: "out", label: "Coach wages (£)", help: "What you paid other coaches that month. Not your own pay.", money: true },
+    { k: "cost_software", g: "out", label: "Software (£)", help: "CRM, apps, website, any monthly subscriptions.", money: true },
+    { k: "cost_kit", g: "out", label: "Kit and equipment (£)", help: "Balls, bibs, cones, kit you bought that month.", money: true },
+    { k: "cost_other", g: "out", label: "Other costs (£)", help: "Anything else: insurance, fuel, printing, accountant. Not ad spend, that comes from Meta.", money: true },
   ];
+  const mf = f => `<label class="mf" for="f-${f.k}"><span class="mf-l">${esc(f.label)}</span><input id="f-${f.k}" type="number" inputmode="decimal" min="0" step="${f.money ? "0.01" : "1"}" placeholder="${f.money ? "£" : ""}" value="${esc(has(mForm[f.k]) ? mForm[f.k] : "")}" ${readOnly() ? "disabled" : ""}>${f.help ? `<span class="mf-h">${esc(f.help)}</span>` : ""}</label>`;
+  const grp = (g, title, sub) => { const fs = fields.filter(f => (f.g || "in") === g); return fs.length ? `<div class="mf-grp"><h4>${title}</h4><p class="mf-sub">${sub}</p><div class="mf-grid">${fs.map(mf).join("")}</div></div>` : ""; };
   if (part !== "table") {
   const sec = el("section", "section", `<div class="section-head"><div>${part === "form" ? `<p class="tiny">Pick the month, check the numbers, Save. Usually last month.</p>` : `<span class="eyebrow">Once a month · Tier 1 business model</span><h2>Your profit and loss</h2><p class="lead-sub">Add your costs once a month to see what you actually keep.</p>`}</div>
     <select class="select-sm" id="month-sel" aria-label="Month">${opts.map(o => `<option value="${o}" ${o === S.monthSel ? "selected" : ""}>${monthLabel(o)}${(c.months || []).some(x => x.month === o) ? " ✓" : ""}</option>`).join("")}</select></div>
   <form class="${part === "form" ? "in-log-form" : "card"}" id="month-form"><div class="form-group">
-    ${sy ? `<p class="muted small">From your CRM for ${monthLabel(S.monthSel)}: <b style="color:var(--fg)">${fmt(n(crm?.revenue), "gbp0")}</b> taken through Stripe and <b style="color:var(--fg)">${fmt(n(crm?.members_end), "int")}</b> paying members. Ad spend comes from Marketing › Every Monday › Paid ads. Add everything else below.</p>` : ""}
-    ${prefill ? `<p class="set-help" style="color:var(--accent-2)">Your usual monthly costs from Settings are filled in. Change anything that was different, then Save.</p>` : ""}<div class="grid-form">${fields.map(f => inputHTML(f, mForm, c)).join("")}</div></div>
+    ${sy ? `<div class="mf-auto"><b>Already counted for ${monthLabel(S.monthSel)}, nothing to type:</b> ${fmt(n(crm?.revenue), "gbp0")} taken through your CRM, ${fmt(n(crm?.members_end), "int")} paying members, and your ad spend${metaOn(c) ? " from Meta" : " from your Business Log"}.</div>` : ""}
+    <p class="mf-how">Type the <b>total for the whole month</b> in each box. Nothing? Type 0.</p>
+    ${prefill ? `<p class="set-help" style="color:var(--accent-2)">Your usual monthly costs from Settings are filled in. Change anything that was different, then Save.</p>` : ""}
+    ${grp("in", "Money in", sy ? "Only what your CRM didn't take." : "What came in that month.")}${grp("out", "Money out", "What the business spent that month.")}</div>
     ${readOnly() ? "" : `<div class="form-group"><div class="form-actions"><button class="btn" type="submit">Save ${monthLabel(S.monthSel)}</button></div></div>`}</form>`);
   main.appendChild(sec);
   sec.querySelector("#month-sel").addEventListener("change", e => { S.monthSel = e.target.value; render(); });
