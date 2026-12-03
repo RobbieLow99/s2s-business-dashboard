@@ -275,7 +275,7 @@ main > .divided { border-top: 1px solid var(--line); padding-top: 26px; }
 .days-pick label { display: inline-flex; } .days-pick input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .days-pick span { font: 700 13px var(--font); color: var(--fg-2); border: 1px solid var(--line); border-radius: 999px; padding: 7px 12px; cursor: pointer; } .days-pick input:checked + span { color: #fff; background: rgba(140,82,255,.3); border-color: var(--accent); } .days-pick input:focus-visible + span { outline: 2px solid var(--accent-2); }
 .pt-rows { display: grid; gap: 6px; }
-.log-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; } .log-steps > div { display: flex; gap: 12px; align-items: center; padding: 14px 16px; border-radius: 14px; background: rgba(140,82,255,.1); border: 1px solid rgba(140,82,255,.35); } .log-steps b { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: #fff; font-weight: 800; } .log-steps span { font-size: 13px; color: var(--fg-2); line-height: 1.35; } .log-steps strong { display: block; color: var(--fg); font-size: 15px; }
+.log-steps { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px; } .log-steps > div { display: flex; gap: 12px; align-items: center; padding: 14px 16px; border-radius: 14px; background: rgba(140,82,255,.1); border: 1px solid rgba(140,82,255,.35); } .log-steps b { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: #fff; font-weight: 800; } .log-steps span { font-size: 13px; color: var(--fg-2); line-height: 1.35; } .log-steps strong { display: block; color: var(--fg); font-size: 15px; }
 .day-switch { display: grid; gap: 8px; } .day-switch .tiny { margin: 0; text-align: center; color: var(--fg-3); }
 .day-switch .day-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 6px; border-radius: 16px; background: rgba(6,13,25,.55); border: 1px solid rgba(140,82,255,.4); } .day-switch .day-seg button { appearance: none; border: 1px solid transparent; cursor: pointer; font: inherit; color: var(--fg-2); background: transparent; padding: 12px 10px; border-radius: 12px; display: grid; gap: 2px; justify-items: center; transition: background .15s, color .15s; } .day-switch .day-seg button b { font-size: 16px; font-weight: 800; } .day-switch .day-seg button small { font-size: 12px; font-weight: 500; color: var(--fg-3); } .day-switch .day-seg button:hover { background: rgba(140,82,255,.12); } .day-switch .day-seg button[aria-pressed="true"] { color: #fff; background: linear-gradient(135deg, var(--accent-2), var(--accent-deep)); box-shadow: 0 6px 18px rgba(140,82,255,.35); } .day-switch .day-seg button[aria-pressed="true"] small { color: rgba(255,255,255,.85); }
 .log-progress { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .log-progress > div { display: flex; align-items: baseline; justify-content: center; gap: 8px; padding: 12px; border-radius: 14px; background: rgba(242,179,61,.08); border: 1px solid rgba(242,179,61,.35); } .log-progress b { font-size: 20px; color: #FFD98A; } .log-progress span { font-size: 13px; color: var(--fg-2); } .log-progress .done { background: rgba(43,196,138,.1); border-color: rgba(43,196,138,.45); } .log-progress .done b { color: #7BE3B9; }
@@ -289,7 +289,7 @@ section.unsaved { border-color: rgba(242,179,61,.7) !important; box-shadow: 0 0 
 .lg-name { font-weight: 700; font-size: 15px; color: var(--fg); } .lg-name small { display: block; font-weight: 500; color: var(--fg-3); font-size: 12px; margin-top: 1px; }
 .lg-row input { width: 100%; box-sizing: border-box; padding: 9px 6px; text-align: center; font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; } .lg-row .pt-leads { display: block; grid-column: auto; } .lg-row .pt-post, .lg-row .pt-done { justify-self: center; }
 @media (max-width: 600px) { .blast-table, .blast-table tbody { display: block; } .blast-table thead { display: none; } .blast-table tr { display: flex; flex-wrap: wrap; gap: 4px 14px; padding: 12px 14px; border-bottom: 1px solid rgba(140,82,255,.18); } .blast-table td { display: block; padding: 0; border: 0; text-align: left !important; font-size: 13px; } .blast-table td:first-child, .blast-table td.del-cell { flex: 1 1 100%; } .blast-table td[data-l]::before { content: attr(data-l) " "; color: var(--fg-3); font-weight: 500; } .blast-table td.del-cell { padding-top: 6px; } .log-progress > div { flex-direction: column; align-items: center; gap: 0; }
-  .log-steps, .log-steps.two { grid-template-columns: 1fr; } .lg-head, .lg-row { grid-template-columns: minmax(0, 1fr) 62px 62px; gap: 6px; } .lg-row { padding: 10px; } .lg-row input { font-size: 16px; padding: 8px 2px; } .lg-name { font-size: 14px; } }
+  .log-steps, .log-steps.two { grid-template-columns: 1fr; grid-auto-flow: row; } .lg-head, .lg-row { grid-template-columns: minmax(0, 1fr) 62px 62px; gap: 6px; } .lg-row { padding: 10px; } .lg-row input { font-size: 16px; padding: 8px 2px; } .lg-name { font-size: 14px; } }
 .log-body .ch-table td { font-variant-numeric: tabular-nums; } .blast-when { display: block; } .blast-what { display: block; font-size: 11px; font-weight: 500; color: var(--fg-3); white-space: nowrap; } .log-body .ch-table td.del-cell { padding-left: 4px; padding-right: 10px; } .log-body .ch-table .del { font-size: 12px; padding: 5px 10px; } .log-body .grid-form > label { display: flex; flex-direction: column; gap: 6px; } .log-body .grid-form > label > input, .log-body .grid-form > label > select { margin-top: auto; height: 48px; box-sizing: border-box; } .log-body .ch-table td:not(:first-child) { font-weight: 700; color: var(--fg); }
 .log-ch { padding: 0; margin-bottom: 10px; } .log-ch > summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 12px; padding: 16px 18px; }
 .log-ch > summary::-webkit-details-marker { display: none; } .log-ch > summary b { display: block; font-size: 16px; } .log-ch > summary small { display: block; font-size: 12px; color: var(--fg-3); margin-top: 2px; }
@@ -696,6 +696,17 @@ html, body, *, *::before, *::after, svg text { font-family: var(--font) !importa
   .prio-n { width: 22px; height: 22px; font-size: 12px; }
   .crm-link { margin-top: 2px; padding: 0; background: none; border: 0; font-size: 13px; color: var(--accent-2); }
 }
+.setter-strip { grid-template-columns: repeat(5, minmax(0, 1fr)); margin-bottom: 12px; }
+.setter-strip small { font-size: 11px; color: var(--fg-2); line-height: 1.35; }
+.since > div.st-g { background: linear-gradient(135deg, rgba(43,196,138,.34), rgba(43,196,138,.12)), var(--panel); }
+.since > div.st-a { background: linear-gradient(135deg, rgba(245,180,60,.32), rgba(245,180,60,.1)), var(--panel); }
+.since > div.st-r { background: linear-gradient(135deg, rgba(240,86,106,.34), rgba(240,86,106,.12)), var(--panel); }
+.st-overdue { padding: 12px 16px; margin-bottom: 12px; border-left: 3px solid var(--bad); } .st-overdue.ok { border-left-color: #2BC48A; } .st-overdue ul { margin: 6px 0 0 18px; font-size: 13px; }
+.st-h { font-size: 15px; margin: 6px 0 8px; } .st-yes { color: #7BE3B9; font-weight: 700; } .st-no { color: var(--fg-2); }
+.st-g-t { color: #7BE3B9; font-weight: 700; } .st-a-t { color: #F5C26B; font-weight: 700; } .st-r-t { color: #FF9AA8; font-weight: 700; }
+@media (max-width: 600px) { .since.setter-strip { grid-template-columns: repeat(2, 1fr); } .setter-strip > div:first-child { grid-column: 1 / -1; } .setter-table th:nth-child(4), .setter-table td:nth-child(4) { display: none; } .setter-table th:nth-child(n+2), .setter-table td:nth-child(n+2) { display: table-cell; } .setter-table td, .setter-table th { padding: 8px 5px; font-size: 12px; } .setter-table th:nth-child(4), .setter-table td:nth-child(4) { display: none; } }
+.ch-switches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; } .ch-sw { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: 12px; background: rgba(255,255,255,.03); border: 1px solid var(--line, rgba(255,255,255,.1)); cursor: pointer; } .ch-sw span { display: flex; flex-direction: column; gap: 2px; } .ch-sw b { font-size: 14px; color: var(--fg); } .ch-sw small { font-size: 11px; color: var(--fg-2); } .ch-sw input { position: absolute; opacity: 0; pointer-events: none; } .ch-sw i { flex: none; position: relative; width: 44px; height: 26px; border-radius: 13px; background: rgba(255,255,255,.15); transition: background .15s; } .ch-sw i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform .15s; } .ch-sw input:checked + i { background: var(--accent); } .ch-sw input:checked + i::after { transform: translateX(18px); } .ch-sw input:focus-visible + i { outline: 2px solid var(--accent); outline-offset: 2px; } .ch-sw.locked { cursor: default; opacity: .75; }
+@media (max-width: 700px) { .ch-switches { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
@@ -704,6 +715,9 @@ html, body, *, *::before, *::after, svg text { font-family: var(--font) !importa
 const SUPABASE_URL = "https://wnoqndzgemiixrzjekiy.supabase.co";
 const SUPABASE_KEY = "sb_publishable_6JR7nE988n8fPe5SFbtyeA_sIoR3E8X";
 
+// Coaches ring leads and parents back from their own phones, not the HighLevel app, so CRM call stats would always read
+// "nobody called". Off for every coach (Robbie, 3 Dec 2026). Set true to bring back speed to lead, missed calls and the call priorities.
+const CALLS_FROM_CRM = false;
 /* targets: starting points, editable per coach in Settings */
 const METRICS = {
   called_5min:     { label: "Leads called within 5 min", fmt: "pct", dir: "high", good: 80, ok: 50, flow: "call" },
@@ -776,7 +790,7 @@ const flowName = f => f === "nocall" ? "no-call" : "call";
 const shortDate = s => parseISO(s).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
 function ago(ts) { if (!ts) return "never"; const m = (Date.now() - new Date(ts)) / 60000; return m < 60 ? Math.max(1, Math.round(m)) + " min ago" : m < 1440 ? Math.round(m / 60) + (Math.round(m / 60) === 1 ? " hr ago" : " hrs ago") : Math.round(m / 1440) + (Math.round(m / 1440) === 1 ? " day ago" : " days ago"); }
 
-const BENCH_KEYS = ["called_5min", "call_book_rate", "call_show_rate", "call_to_trial", "hold_rate", "confirm_rate", "show_rate", "trial_to_client", "churn"], BENCH_MIN = 3;
+const BENCH_KEYS = [...(CALLS_FROM_CRM ? ["called_5min"] : []), "call_book_rate", "call_show_rate", "call_to_trial", "hold_rate", "confirm_rate", "show_rate", "trial_to_client", "churn"], BENCH_MIN = 3;
 function targetsFor(c) { // nobody sets these: S2S coach averages where 3+ coaches have the data, the coach's own 'most to pay' for CAC, fixed rules for the rest
   const t = {}, B = S.bench || {}, A = adMaths(c);
   for (const [k, m] of Object.entries(METRICS)) {
@@ -822,7 +836,7 @@ function sumWeeks(rows, c) {
 function derive(s, c) {
   const spend = s.spend_weeks ? s.ad_spend : null;
   return {
-    called_5min: c.sync_info?.calls_tracked ? pct(s.called_5min, s.leads) : null,
+    called_5min: CALLS_FROM_CRM && c.sync_info?.calls_tracked ? pct(s.called_5min, s.leads) : null,
     call_book_rate: pct(s.calls_booked, s.leads), call_show_rate: pct(s.calls_attended, s.calls_booked), call_to_trial: pct(s.trials_booked, s.calls_attended),
     hold_rate: pct(s.trials_held, s.leads), confirm_rate: pct(s.trials_booked, s.trials_held),
     show_rate: pct(s.trials_attended, s.trials_booked), trial_to_client: pct(s.funnel_clients ?? s.new_clients, s.trials_attended),
@@ -984,8 +998,8 @@ function issues(c) {
   // calls, missed calls and marking only count from the day the coach first opened the dashboard (sync: tracking_from)
   const tl = has(info.tracked_leads_14d) ? n(info.tracked_leads_14d) : n(info.leads_14d), startDay = startedOn(c), startedRecently = startDay && startDay > iso(addDays(new Date(), -14));
   const winTxt = startedRecently ? `Since you started your dashboard on ${shortDate(startDay)}.` : "Last 14 days.";
-  if (info.missed_calls_14d > 0) out.push({ sev: info.missed_calls_14d >= 3 ? "bad" : "ok", key: "missed", title: `${info.missed_calls_14d} parent call${info.missed_calls_14d > 1 ? "s" : ""} to your business number still need calling back`, body: winTxt + " These are people ready to buy. Ring them back from the HighLevel app and they'll clear from this list.", msg: `${fn}, ${info.missed_calls_14d} parent${info.missed_calls_14d > 1 ? "s" : ""} rang your business number in the last fortnight and nobody picked up. That's people ready to buy. Get the app notifications on and call them back today.` });
-  if (c.flow !== "nocall" && info.calls_tracked && tl >= 3 && n(info.uncalled_leads_14d) / tl >= 0.5) out.push({ sev: "bad", key: "uncalled", title: `${info.uncalled_leads_14d} of ${tl} new leads haven't been called from the CRM`, body: winTxt + " The standard is every new lead called from the HighLevel app the minute the alert lands. Calls from your own phone don't count, so use the app.", msg: `${fn}, ${info.uncalled_leads_14d} of your ${info.leads_14d} leads in the last 2 weeks didn't get a call from the CRM. Call them from the HighLevel app the second the alert comes in. It's the cheapest win in your business.` });
+  if (CALLS_FROM_CRM && info.missed_calls_14d > 0) out.push({ sev: info.missed_calls_14d >= 3 ? "bad" : "ok", key: "missed", title: `${info.missed_calls_14d} parent call${info.missed_calls_14d > 1 ? "s" : ""} to your business number still need calling back`, body: winTxt + " These are people ready to buy. Ring them back from the HighLevel app and they'll clear from this list.", msg: `${fn}, ${info.missed_calls_14d} parent${info.missed_calls_14d > 1 ? "s" : ""} rang your business number in the last fortnight and nobody picked up. That's people ready to buy. Get the app notifications on and call them back today.` });
+  if (CALLS_FROM_CRM && c.flow !== "nocall" && info.calls_tracked && tl >= 3 && n(info.uncalled_leads_14d) / tl >= 0.5) out.push({ sev: "bad", key: "uncalled", title: `${info.uncalled_leads_14d} of ${tl} new leads haven't been called from the CRM`, body: winTxt + " The standard is every new lead called from the HighLevel app the minute the alert lands. Calls from your own phone don't count, so use the app.", msg: `${fn}, ${info.uncalled_leads_14d} of your ${info.leads_14d} leads in the last 2 weeks didn't get a call from the CRM. Call them from the HighLevel app the second the alert comes in. It's the cheapest win in your business.` });
   if (c.flow === "nocall" && info.daily_w) {
     const held = sum14(info.daily_w, "trials_held"), unconf = Math.max(0, held - sum14(info.daily_w, "trials_booked") - sum14(info.daily_w, "trials_cancelled"));
     if (held >= 3 && unconf / held >= 0.5) out.push({ sev: "bad", key: "unconfirmed", title: `${unconf} of ${held} trial spots held haven't been confirmed`, body: "Last 14 days. A held spot isn't a booked trial until the parent says YES. Chase them today and free up any spot that won't confirm.", msg: `${fn}, ${unconf} of the ${held} trial spots held in the last 2 weeks still haven't been confirmed. A held spot isn't a booked trial until the parent says YES. Chase them today.` });
@@ -1002,14 +1016,15 @@ function issues(c) {
     }
   }
   const order = (c.flow === "nocall" ? ["hold_rate", "confirm_rate"] : ["call_book_rate", "call_show_rate", "call_to_trial"]).concat(["show_rate", "trial_to_client", "cpl", "cost_per_client"]);
-  for (const k of [...order].sort((a, b) => rateWorth(b) - rateWorth(a))) { // of the rates under target, the one costing the most
+  const freshFlow = fc && fc.at > iso(addDays(new Date(), -14)); // new booking flow: give it 2 weeks before judging its rates (3 Dec)
+  if (!freshFlow) for (const k of [...order].sort((a, b) => rateWorth(b) - rateWorth(a))) { // of the rates under target, the one costing the most
     if (rag(k, D[k], T) !== "bad") continue;
     if ((k === "call_show_rate" || k === "show_rate") && (unm >= 5 || showUnreliable(inRange(rows, R.from, R.to), k))) continue; // unmarked appointments make these unreliable
     out.push({ sev: "bad", key: k, title: `${T[k].label}: ${fmt(D[k], T[k].fmt)} (target ${tgt(T[k])})`, body: ADVICE[k], msg: `${fn}, your ${T[k].label.toLowerCase()} is ${fmt(D[k], T[k].fmt)} over the last 28 days against a target of ${tgt(T[k])}. ${ADVICE[k]}` });
     break;
   }
   const lw = rows.find(w => w.week_start === iso(lastMonday()));
-  out.adSpendMissing = !metaOn(c) && (!lw || !has(lw.ad_spend));
+  out.adSpendMissing = !metaOn(c) && chOn(c, "paid") && (!lw || !has(lw.ad_spend));
   // setup first (nothing's right without it), then money at stake, then unmarked appointments, then funnel rates
   const tier = i => ["sync", "calendars", "flowmismatch"].includes(i.key) ? 0 : ["missed", "uncalled", "unconfirmed", "pastdue", "churn"].includes(i.key) ? 1 : i.key === "unmarked" ? 2 : 3;
   const worth = i => ({ churn: n(i.lost) * Math.min(12, n(retention(c).months) || 6), pastdue: n(info.past_due_fees) || n(info.past_due) * fee, missed: n(info.missed_calls_14d) * conv * ltv, uncalled: n(info.uncalled_leads_14d) * conv * ltv, unconfirmed: n(info.open?.unconfirmed?.length) * trialConv * ltv }[i.key] || 0);
@@ -1296,7 +1311,7 @@ function viewDash(main) {
 
   // 3. fix this first
   const top3 = iss.slice(0, 3);
-  main.appendChild(el("section", "section divided", `<div class="section-head"><div><h2>This week's priorities</h2><p class="lead-sub">Always live, ranked by money at stake. Clears as you go.${startedOn(c) && startedOn(c) > iso(addDays(new Date(), -60)) ? ` Calls and appointments count from ${shortDate(startedOn(c))}, the day you started.` : !startedOn(c) ? " Calls and appointments start counting the day the dashboard is first opened." : ""}</p></div></div>
+  main.appendChild(el("section", "section divided", `<div class="section-head"><div><h2>This week's priorities</h2><p class="lead-sub">Always live, ranked by money at stake. Clears as you go.${startedOn(c) && startedOn(c) > iso(addDays(new Date(), -60)) ? ` ${CALLS_FROM_CRM ? "Calls and appointments" : "Appointments"} count from ${shortDate(startedOn(c))}, the day you started.` : !startedOn(c) ? " Calls and appointments start counting the day the dashboard is first opened." : ""}</p></div></div>
     ${clearedProgress(M)}${top3.length ? `<div class="prio-list">${top3.map((p, i) => `<div class="hero-fix ${p.sev} ${i ? "small" : ""}"><span class="prio-n">${i + 1}</span><div><h2>${esc(p.title)}</h2><p>${esc(p.body)}</p>${crmLink(M.c, p.key) ? `<a class="crm-link" href="${crmLink(M.c, p.key)}" target="_blank" rel="noopener">${crmLabel(p.key)}</a>` : ""}</div></div>`).join("")}</div>`
       : (() => { const R4 = periodRange("4w"), r4 = inRange(rows, R4.from, R4.to), uk = ["call_show_rate", "show_rate"].filter(k => (k !== "call_show_rate" || c.flow !== "nocall") && showUnreliable(r4, k));
         return uk.length ? `<div class="hero-fix ok"><div><h2>Nothing urgent right now</h2><p>One thing can't be judged yet: most of your ${uk.includes("call_show_rate") ? "calls" : "trials"} aren't marked showed or no-show in your CRM. Mark each one in the calendar on the day and your show rate gets checked here.</p></div></div>`
@@ -1426,11 +1441,12 @@ function detailFunnel(box, M) {
   // biggest leak = the step furthest below its target
   let leak = null, worst = 0;
   const unrel = k => showUnreliable(inRange(M.rows, P.from, P.to), k);
-  for (const s of steps) if (s.k && D[s.k] !== null && !unrel(s.k)) { const m = T[s.k], gap = (m.good - D[s.k]) / m.good; if (gap > worst) { worst = gap; leak = s.k; } }
+  const freshFlow = fc && fc.at > iso(addDays(new Date(), -14)); // too early to name a leak on a new flow
+  if (!freshFlow) for (const s of steps) if (s.k && D[s.k] !== null && !unrel(s.k)) { const m = T[s.k], gap = (m.good - D[s.k]) / m.good; if (gap > worst) { worst = gap; leak = s.k; } }
   const leakStep = steps.find(s => s.k && s.k === leak);
   const topV = Math.max(1, ...steps.map(s => cur[s.f]));
   const SP = speedStrip(M);
-  box.innerHTML = `<div class="card">${flowNote ? `<p class="tiny" style="margin-bottom:6px"><b style="color:var(--fg)">${esc(flowNote)}.</b> Earlier weeks are in Weekly.</p>` : ""}<p class="tiny" style="margin-bottom:12px">Lead to client: <b style="color:var(--fg)">${fmt(pct(cur.funnel_clients, cur.leads), "pct")}</b>${prev ? ` · ▲▼ vs the ${R.label.replace("last ", "")} before` : ""}</p>
+  box.innerHTML = `<div class="card">${flowNote ? `<p class="tiny" style="margin-bottom:6px"><b style="color:var(--fg)">${esc(flowNote)}.</b> Earlier weeks are in Weekly.${freshFlow ? " Too early to judge: it marks what to fix once the new flow is 2 weeks old." : ""}</p>` : ""}<p class="tiny" style="margin-bottom:12px">Lead to client: <b style="color:var(--fg)">${fmt(pct(cur.funnel_clients, cur.leads), "pct")}</b>${prev ? ` · ▲▼ vs the ${R.label.replace("last ", "")} before` : ""}</p>
   <div class="funnel">${steps.map(s => {
     const v = s.k ? D[s.k] : null, r = s.k ? rag(s.k, v, T) : "none", now = cur[s.f], isLeak = s.k && s.k === leak;
     return `<div class="f-row ${isLeak ? "leak" : ""}"><span class="f-label">${s.l}${prev ? ` <span class="f-delta">${delta(now, prev[s.f], "high")}</span>` : ""}</span><div class="f-track"><div class="f-bar" style="width:${Math.min(100, now / topV * 100)}%"></div></div><span class="f-val">${fmt(now, "int")}</span>
@@ -1456,7 +1472,7 @@ function speedStrip(M) {
   let cur = P.cur, D = derive(cur, c);
   const mins = rows.filter(w => w.week_start >= iso(R.from) && w.week_start <= iso(R.to) && has(w.median_mins_to_call)).map(w => +w.median_mins_to_call).sort((a, b) => a - b);
   let med = mins.length ? mins[Math.floor(mins.length / 2)] : null;
-  if (!info.calls_tracked) return "";
+  if (!CALLS_FROM_CRM || !info.calls_tracked) return "";
   if (!startedOn(c)) return `<div class="card speed-strip"><div><span class="eyebrow">${c.flow === "nocall" ? "Missed calls" : "Speed to lead"}</span><p class="tiny">Starts counting the day ${esc(firstName(c) || "the coach")} first opens the dashboard</p></div></div>`;
   const ss = sinceStart(c, { "7d": 7, "4w": 28 }[S.period] || 9999), ssTxt = ss ? `since ${shortDate(ss.day)}` : "";
   if (ss) { cur = { ...cur, leads: n(ss.leads), leads_called: n(ss.leads_called), called_5min: n(ss.called_5min) }; D = derive(cur, c); med = null; }
@@ -1504,7 +1520,7 @@ function detailWeeks(box, M, last12) {
 function detailCompare(box, M) {
   const B = S.bench, { s12, info, RT } = M;
   if (!B || (B.coaches < 5 && !adminEx())) { box.innerHTML = `<div class="card"><p class="muted small">This unlocks once 5 or more S2S coaches are connected. It shows how you compare, anonymously.</p></div>`; return; }
-  const mine = { show_rate: pct(s12.trials_attended, s12.trials_booked), trial_to_client: pct(s12.funnel_clients, s12.trials_attended), lead_to_client: pct(s12.funnel_clients, s12.leads), called_5min: info.calls_tracked ? pct(s12.called_5min, s12.leads) : null, churn: RT.real && !RT.floor ? RT.churn : null };
+  const mine = { show_rate: pct(s12.trials_attended, s12.trials_booked), trial_to_client: pct(s12.funnel_clients, s12.trials_attended), lead_to_client: pct(s12.funnel_clients, s12.leads), called_5min: CALLS_FROM_CRM && info.calls_tracked ? pct(s12.called_5min, s12.leads) : null, churn: RT.real && !RT.floor ? RT.churn : null };
   const labels = { show_rate: "Trial show rate", trial_to_client: "Trial → client", lead_to_client: "Lead → client", called_5min: "Called within 5 min", churn: "Monthly churn" };
   const rowsB = Object.keys(labels).filter(k => B[k] && B[k].n > 0).map(k => {
     const low = k === "churn", me = mine[k], avg = B[k].avg, top = B[k].top;
@@ -1561,6 +1577,9 @@ function joinLeaveChart(pts) {
 }
 
 /* ---- ads (Tier 4) ---- */
+const CH_TOGGLE = [["paid", "Paid ads"], ["cold", "Cold outreach"], ["warm", "Warm outreach"], ["social", "Social media"], ["referral", "Referrals"], ["reactivation", "Reactivation"]];
+// marketing the coach actually does (Settings › Your marketing). Everything is on until they turn it off; paid ads stays on while Meta is connected.
+function chOn(c, k) { if (k === "all") return true; if (k === "paid" && metaOn(c)) return true; return !(c?.targets?.channels_off || []).includes(k); }
 const CHANNELS = [["all", "Overview"], ["paid", "Paid ads"], ["cold", "Cold outreach"], ["warm", "Warm outreach"], ["social", "Social media"], ["referral", "Referrals"], ["reactivation", "Reactivation"]];
 function goLog(ch) { S.tab = "log"; S.logOpen = ch; S.logPart = ch === "money" || ch === "week" ? "biz" : "mkt"; render(); setTimeout(() => document.getElementById("log-" + ch)?.scrollIntoView({ block: "start" }), 30); }
 const LOG_ORDER = [["cold", "Cold outreach", "Name your post, log bookings, add or drop groups."], ["warm", "Warm outreach", "Bookings from your messages. Daily numbers go in Every day."], ["social", "Social media", "Your best post and bookings. Daily numbers go in Every day."], ["referral", "Referrals", "Families asked. Add each friend as they get in touch."], ["reactivation", "Reactivation", "Each blast you send, and what it booked"], ["paid", "Paid ads", "Last week's ad spend from Meta Ads Manager"]];
@@ -1593,8 +1612,8 @@ function dailyIn(c, k, wk) { // anything logged day by day in that Monday-to-Sun
   return (c.channels || []).some(x => x.channel === k && String(x.key).startsWith("d:") && x.key.slice(2) >= from && x.key.slice(2) <= to && Object.values(x.data || {}).some(v => n(v) > 0));
 }
 function progressHTML(c) {
-  const dDone = ["cold", "warm", "social"].filter(k => ["good", "none"].includes(todayStatus(c, k)[1])).length, wks = ["cold", "warm", "social", "referral", "paid"], wDone = wks.filter(k => logStatus(c, k)[1] === "good").length;
-  return `<div class="${wDone === wks.length ? "done" : ""}"><b>${wDone} of ${wks.length}</b><span>weekly done</span></div><div class="${dDone === 3 ? "done" : ""}"><b>${dDone} of 3</b><span>daily done ${logWord()} (optional)</span></div>`;
+  const ds = ["cold", "warm", "social"].filter(k => chOn(c, k)), dDone = ds.filter(k => ["good", "none"].includes(todayStatus(c, k)[1])).length, wks = ["cold", "warm", "social", "referral", "paid"].filter(k => chOn(c, k)), wDone = wks.filter(k => logStatus(c, k)[1] === "good").length;
+  return (wks.length ? `<div class="${wDone === wks.length ? "done" : ""}"><b>${wDone} of ${wks.length}</b><span>weekly done</span></div>` : "") + (ds.length ? `<div class="${dDone === ds.length ? "done" : ""}"><b>${dDone} of ${ds.length}</b><span>daily done ${logWord()} (optional)</span></div>` : "");
 }
 function refreshLogBadges() { // after a quiet save: update the pills and progress line only
   if (S.tab !== "log") return; const c = coachInView();
@@ -1623,21 +1642,27 @@ function viewLog(main) {
   const group = (title, sub) => { const g = el("section", "section divided", `<div class="section-head"><div><h2>${title}</h2><p class="lead-sub">${sub}</p></div></div>`); main.appendChild(g); return g; };
   const pb = (b, k) => { if (PLAYBOOKS[k]) b.insertAdjacentHTML("beforeend", `<p class="tiny log-pb"><a href="${PLAYBOOKS[k][1]}" target="_blank" rel="noopener">Open the ${esc(CHANNEL_DEFS[k].name)} playbook</a></p>`); };
   if (part === "mkt") {
-  if (!readOnly()) main.appendChild(el("div", "log-steps", `<div><b>1</b><span><strong>Every Monday</strong>Last week's bookings and spend. Five minutes.</span></div><div><b>2</b><span><strong>Every day</strong>Optional. Two minutes before bed if you're doing outreach.</span></div><div><b>3</b><span><strong>Each time</strong>You send a reactivation blast.</span></div>`));
-  if (!readOnly() && !(c.channels || []).some(x => x.channel !== "warm" || x.key !== "s:list")) main.appendChild(el("div", "card log-first", `<b>First time here?</b> Start with <b>Every Monday</b>: five minutes, once a week. <b>Every day</b> is optional: fill it in if you're doing cold, warm or social outreach and want to see which one works. Everything else can wait.`));
+  if (!readOnly()) if (!(metaOn(c) && CH_TOGGLE.every(([k]) => k === "paid" || !chOn(c, k)))) main.appendChild(el("div", "log-steps", [["Every Monday", "Last week's bookings and spend. Five minutes.", true], ["Every day", "Optional. Two minutes before bed if you're doing outreach.", ["cold", "warm", "social"].some(k => chOn(c, k))], ["Each time", "You send a reactivation blast.", chOn(c, "reactivation")]].filter(x => x[2]).map(([t, d], i) => `<div><b>${i + 1}</b><span><strong>${t}</strong>${d}</span></div>`).join("")));
+  const onlyMeta = CH_TOGGLE.every(([k]) => k === "paid" ? true : !chOn(c, k)) && metaOn(c), dailyOn = ["cold", "warm", "social"].some(k => chOn(c, k));
+  if (onlyMeta) main.appendChild(el("div", "card log-first", `<b>Nothing to type here.</b> You only run paid ads, and your Meta account fills them in every night. Do more marketing? Switch it on in Settings › Your marketing.`));
+  else if (!readOnly() && !(c.channels || []).some(x => x.channel !== "warm" || x.key !== "s:list")) main.appendChild(el("div", "card log-first", `<b>First time here?</b> Start with <b>Every Monday</b>: five minutes, once a week.${dailyOn ? " <b>Every day</b> is optional: fill it in if you're doing outreach and want to see which one works." : ""} Everything else can wait.`));
   if (!readOnly()) main.appendChild(el("div", "log-progress", progressHTML(c)));
+  const anyDaily = ["cold", "warm", "social"].some(k => chOn(c, k));
   const daily = group("Every day", `Optional. Your outreach for ${S.logDay === 1 ? "yesterday" : "today"}, if you're doing any. Open each one, fill it in, done.`);
   const dd = logDate(), dl = d => d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
   const sw = el("div", "day-switch", `<div class="day-seg" role="group" aria-label="Which day are you logging">${[[0, "Today", new Date()], [1, "Yesterday", addDays(new Date(), -1)]].map(([v, l, d]) => `<button type="button" data-d="${v}" aria-pressed="${(S.logDay || 0) === v}"><b>${l}</b><small>${dl(d)}</small></button>`).join("")}</div><p class="tiny">${S.logDay === 1 ? "Forgot last night? Fill in yesterday here, then switch back to Today." : "Missed a day? Tap Yesterday to fill it in."}</p>`);
   sw.querySelectorAll("button").forEach(b => b.addEventListener("click", () => { S.logDay = +b.dataset.d; render(); document.querySelector(".day-switch")?.scrollIntoView({ block: "center" }); }));
   daily.appendChild(sw);
-  drop(daily, "cold-d", "Cold outreach", `Tap Posted for each group, then add the leads it brought`, todayStatus(c, "cold"), b => { pb(b, "cold"); b.appendChild(strip(postTodayCard(c, false))); });
-  drop(daily, "warm-d", "Warm outreach", `Who you messaged ${logWord()} and who replied`, todayStatus(c, "warm"), b => { pb(b, "warm"); b.appendChild(strip(warmTodayCard(c))); });
-  drop(daily, "social-d", "Social media", `What you posted ${logWord()} and who got in touch`, todayStatus(c, "social"), b => { pb(b, "social"); b.appendChild(strip(socialTodayCard(c))); });
+  if (!anyDaily) daily.remove();
+  if (chOn(c, "cold")) drop(daily, "cold-d", "Cold outreach", `Tap Posted for each group, then add the leads it brought`, todayStatus(c, "cold"), b => { pb(b, "cold"); b.appendChild(strip(postTodayCard(c, false))); });
+  if (chOn(c, "warm")) drop(daily, "warm-d", "Warm outreach", `Who you messaged ${logWord()} and who replied`, todayStatus(c, "warm"), b => { pb(b, "warm"); b.appendChild(strip(warmTodayCard(c))); });
+  if (chOn(c, "social")) drop(daily, "social-d", "Social media", `What you posted ${logWord()} and who got in touch`, todayStatus(c, "social"), b => { pb(b, "social"); b.appendChild(strip(socialTodayCard(c))); });
   const weekly = group("Every Monday", "Last week's numbers, channel by channel. Pick the week at the top of each one.");
-  main.insertBefore(weekly, daily); // Monday is the must-do, daily is optional, so Monday comes first
-  const once = group("Each time", "Log a blast the day you send it.");
+  if (anyDaily) main.insertBefore(weekly, daily); // Monday is the must-do, daily is optional, so Monday comes first
+  const once = chOn(c, "reactivation") ? group("Each time", "Log a blast the day you send it.") : null;
+  if (!LOG_ORDER.some(([k]) => k !== "reactivation" && chOn(c, k))) weekly.remove();
   for (const [k, name, how] of LOG_ORDER) {
+    if (!chOn(c, k)) continue;
     drop(k === "reactivation" ? once : weekly, k, name, how, hasDrafts(k) ? ["Not saved yet", "bad"] : logStatus(c, k), body => {
       if (PLAYBOOKS[k]) body.insertAdjacentHTML("beforeend", `<p class="tiny log-pb"><a href="${PLAYBOOKS[k][1]}" target="_blank" rel="noopener">Open the ${esc(name)} playbook</a></p>`);
       if (k === "paid") paidAds(body, "log"); else viewChannel(body, k, "log");
@@ -1653,8 +1678,9 @@ function viewLog(main) {
   drop(mo, "money", "Money in and out", sy ? "Cash, camps, 1-2-1s and costs" : "Revenue, members and costs", monthDone ? ["Done", "good"] : sy && usualCosts(c) ? ["Usual costs used", "good"] : [monthShort(pm) + " due", "ok"], b => viewMoney(b, "form"));
 }
 function viewAds(main) {
-  if (!S.channel) S.channel = "all";
-  const bar = el("nav", "subnav", CHANNELS.map(([k, l]) => `<button type="button" data-ch="${k}" aria-current="${S.channel === k}">${l}</button>`).join(""));
+  const cv = coachInView();
+  if (!S.channel || !chOn(cv, S.channel)) S.channel = "all";
+  const bar = el("nav", "subnav", CHANNELS.filter(([k]) => chOn(cv, k)).map(([k, l]) => `<button type="button" data-ch="${k}" aria-current="${S.channel === k}">${l}</button>`).join(""));
   main.classList.add("mkt");
   if (!PAGE_SEG.some(x => x[0] === S.chPeriod)) S.chPeriod = "4w";
   const mBar = el("div", "filter-row centre", seg("ch-period", SEG_PERIOD, S.chPeriod)); // same centred filter as every other page
@@ -1799,6 +1825,7 @@ function viewOverview(main) {
     const pe = example ? null : prevChPeriod(src, def, R), prevJoined = example ? EXAMPLE_PREV[k] : pe.length ? channelSum(pe, def).joined : null;
     return { k, name: def.name, prevJoined, leads: s[LEAD_KEY[k]], booked: s.booked, attended: s.attended, joined: s.joined, cost: k === "referral" ? n(s.rewards) : k === "reactivation" ? es.reduce((x, e) => x + blastCost(e), 0) : 0 };
   }));
+  for (let i = rows.length - 1; i >= 0; i--) if (!chOn(c, rows[i].k)) rows.splice(i, 1); // only the marketing they do (Settings › Your marketing)
   const tot = key => rows.reduce((a, r) => a + n(r[key]), 0), num = v => v === null ? "—" : fmt(v, "int"), rev = v => v === null || !fee ? "—" : fmt(v * fee, "gbp0");
   const vsLabel = R.is7 ? "week" : R.label.replace("last ", ""), vsTip = d => `${d > 0 ? "+" : ""}${d} on the previous ${vsLabel}`;
   const rate = r => r.joined === null || !n(r.leads) ? null : n(r.joined) / n(r.leads);
@@ -2658,7 +2685,7 @@ function viewMoney(main, part) { // part "form" = Business Log › Business, "ta
 
 /* ---- settings: one card per thing it feeds, each says which tab uses it ---- */
 const TARGET_GROUPS = [
-  ["Sales funnel", "Business tab", ["called_5min", "call_book_rate", "call_show_rate", "call_to_trial", "hold_rate", "confirm_rate", "show_rate", "trial_to_client"]],
+  ["Sales funnel", "Business tab", [...(CALLS_FROM_CRM ? ["called_5min"] : []), "call_book_rate", "call_show_rate", "call_to_trial", "hold_rate", "confirm_rate", "show_rate", "trial_to_client"]],
   ["Paid ads", "Marketing Stats › Paid ads", ["cpl", "cost_per_client", "fm_roas", "lt_roas"]],
   ["Money", "Business tab › Profit by month", ["churn", "margin"]],
 ];
@@ -2721,10 +2748,12 @@ function viewSettings(main) {
     ${fld("s-per_session", "Max players a session", num("s-per_session", tg.per_session, "e.g. 6"))}
     ${fld("s-per_member", "Sessions each member does", num("s-per_member", tg.per_member, "1", "0.5"), "A week. Blank = 1.")}</div>
     <div class="set-fixed set-goalnow" id="s-cap">${capLine}</div>`)}
+  ${card("Your marketing", "Business Log and Marketing Stats", `<p class="set-help" style="margin:-6px 0 0">Switch on the marketing you do. Anything switched off disappears from your Business Log and Marketing Stats. Change it any time.</p><div class="ch-switches">
+    ${CH_TOGGLE.map(([k, l]) => { const lock = k === "paid" && metaOn(c); return `<label class="ch-sw${lock ? " locked" : ""}"><span><b>${l}</b>${lock ? `<small>On while your Meta ads are connected</small>` : ""}</span><input type="checkbox" id="s-ch-${k}" ${lock || chOn(c, k) ? "checked" : ""} ${lock ? "disabled" : dis}><i></i></label>`; }).join("")}</div>`, "s-marketing")}
   ${card("What's connected", "", `<div class="set-conn">${[
     ["none", "Booking flow", adm ? "Set below" : "Set by Robbie", `${flowLabel}. It has to match the automations in your CRM, so Robbie changes it.${flowLast ? ` Last changed ${shortDate(flowLast.at)}.` : ""}`],
     sy ? ["good", "CRM", `Synced ${ago(c.last_sync)}`, "Members, MRR, leads and your funnel fill themselves."] : c.crm_connected ? ["ok", "CRM", "Waiting for first sync", "Your numbers will appear after the first overnight sync."] : ["none", "CRM", "Not connected", "You type your weekly and monthly numbers in the Business Log until it is."],
-    lsOn ? ["good", "Lead source", "On", "Booked, Showed up and New members for each channel come from your CRM, so the Business Log only asks for your daily work."] : ["none", "Lead source", "Off", "You type Booked, Showed up and New members in the Business Log each Monday. Ask Robbie to switch it on."],
+    lsOn ? ["good", "Lead source", "On", "Booked, Showed up and New members for each channel come from your CRM, so the Business Log only asks for your daily work."] : ["none", "Lead source", "Not yet", "Turns on by itself once your CRM tags a new lead with where it came from. Until then, type Booked, Showed up and New members in the Business Log each Monday."],
     metaOn(c) ? ["good", "Meta ads", `Synced ${ago(c.meta.synced_at)}`, "Ad spend and every ad's results come straight from your Meta ad account every night."]
       : c.meta?.error ? ["bad", "Meta ads", "Can't read it yet", esc(c.meta.error)]
       : ["none", "Meta ads", "Not connected yet", "Share your ad account with Systems to Scale (view-only) and it fills itself. Until then, type your ad spend each Monday in the Business Log."],
@@ -2769,8 +2798,8 @@ function viewSettings(main) {
   // unsaved warning, same as the Log: typed values survive a redraw and the tab asks before closing
   S.drafts = S.drafts || {}; const DK = "settings|" + (c.id ?? "me"), note = f.querySelector(".unsaved-note");
   const mark = on => { f.classList.toggle("unsaved", on); note.hidden = !on; };
-  const snap = () => { const d = {}; f.querySelectorAll("input[id], select[id]").forEach(x => d[x.id] = x.value); return d; };
-  if (S.drafts[DK]) { for (const [id, val] of Object.entries(S.drafts[DK])) { const x = f.querySelector("#" + id); if (x) x.value = val; } mark(true); live(); }
+  const snap = () => { const d = {}; f.querySelectorAll("input[id], select[id]").forEach(x => d[x.id] = x.type === "checkbox" ? x.checked : x.value); return d; };
+  if (S.drafts[DK]) { for (const [id, val] of Object.entries(S.drafts[DK])) { const x = f.querySelector("#" + id); if (x) { if (x.type === "checkbox") x.checked = val; else x.value = val; } } mark(true); live(); }
   const onEdit = () => { S.drafts[DK] = snap(); mark(true); live(); };
   f.addEventListener("input", onEdit); f.addEventListener("change", onEdit);
 
@@ -2781,6 +2810,7 @@ function viewSettings(main) {
     if (v("s-vat")) targets.vat = v("s-vat"); else delete targets.vat;
     const costs = {}; for (const [k] of COST_FIELDS) if (v("s-" + k) !== "") costs[k] = Math.max(0, +v("s-" + k));
     if (Object.keys(costs).length) targets.costs = costs; else delete targets.costs;
+    const off = CH_TOGGLE.map(([k]) => k).filter(k => { const x = f.querySelector("#s-ch-" + k); return x && !x.disabled && !x.checked; }); if (off.length) targets.channels_off = off; else delete targets.channels_off;
     try { S.me = await rpc("kpi_save_settings", { p_code: S.code, p_data: { name: v("s-name"), business: v("s-business"), avg_fee: f.querySelector("#s-fee") ? v("s-fee") : "", avg_months: f.querySelector("#s-months") ? v("s-months") : "", targets } }); delete S.drafts[DK]; toast("Settings saved"); render(); }
     catch (er) { toast("Didn't save. Try again.", true); }
   });
@@ -3025,6 +3055,7 @@ function viewS2SAds(main) {
     <section class="since ret-strip s2s-funnel" style="grid-template-columns:repeat(5,minmax(0,1fr))"><div><b>${fmt(f.leads, "int")}</b><span>New leads</span><small>${has(f.leads_paid) ? `${fmt(f.leads_paid, "int")} from Facebook/Instagram` : "All sources"}</small></div><div><b>${fmt(cB, "int")}</b><span>Calls booked</span><small>${AM ? "From ads and DMs" : pc(cB, f.leads) + " of leads"}</small></div><div><b>${fmt(cH, "int")}</b><span>Calls held</span><small>${pc(cH, cB)} turned up</small></div><div><b>${fmt(newClients, "int")}</b><span>New clients</span><small>${n(f.calls_attended) && newClients <= n(f.calls_attended) ? `${pc(newClients, f.calls_attended)} of calls held` : "From Stripe, incl. CRM sign-ups"}</small></div><div class="${mrrAdded ? "ros-cell up" : ""}"><b>${fmt(mrrAdded, "gbp0")}</b><span>MRR added</span><small>from ${joined.length} new subscription${joined.length === 1 ? "" : "s"}</small></div></section>
     ${!AM && n(own.sync_info?.unmarked_calls) ? `<p class="tiny ret-note">${fmt(own.sync_info.unmarked_calls, "int")} calls aren't marked showed or no-show in your CRM, so "calls held" may be low.</p>` : ""}`));
 
+  main.appendChild(s2sSetterSection(d));
   if (AM) main.appendChild(s2sAdByAd(AM, label, W.cap));
 
   const wk = sinceSep ? sepWeeks : { "7d": 4, "4w": 8, "13w": 13, "26w": 26, "52w": 52 }[S.adsPeriod], rows = M.rows.filter(w => w.week_start <= iso(thisMonday())).slice(-wk).reverse();
@@ -3156,6 +3187,35 @@ function s2sPeople(AM) {
     <div class="table-wrap card"><table class="wk-table ad-table"><thead><tr><th>Who</th><th>Came in</th><th>Date</th><th>Call</th><th>Outcome</th></tr></thead><tbody>
     ${AM.people.map(p => `<tr><td><b>${esc(p.l[5] || "—")}</b></td><td style="white-space:normal">${esc(p.how)}</td><td>${shortDate(p.l[0])}</td><td style="white-space:normal"><small>${esc(p.l[6] || (p.l[1] ? "Booked" : "—"))}${p.l[2] ? ' · <span class="c-good">showed</span>' : ""}</small></td><td>${out(p)}</td></tr>`).join("")}
     </tbody></table></div>`;
+}
+/* Setter calls (Andrija, from 23 Nov 2026): Shaun's SOP-12 numbers from setter-sync (kpi.s2s.data.setter, hourly). */
+function s2sSetterSection(d) {
+  const st = d.setter, wkTh = iso(thisMonday()), wkLa = iso(lastMonday());
+  const sec = el("section", "section divided setter-sec");
+  if (!st) { sec.innerHTML = `<div class="section-head"><div><h2>Setter calls</h2><p class="lead-sub">Not synced yet.</p></div></div>`; return sec; }
+  const W = st.weeks || {}, a = W[wkTh] || {}, b = W[wkLa] || {};
+  const pct = (x, y) => n(y) ? Math.round(n(x) / n(y) * 100) : null;
+  const tone = (v, t, lowGood) => v === null ? "" : lowGood ? (v <= t ? "st-g" : v <= t * 3 ? "st-a" : "st-r") : (v >= t ? "st-g" : v >= t * 0.75 ? "st-a" : "st-r");
+  const last = (v, unit) => v === null || v === undefined ? "Last week: —" : `Last week: ${v}${unit}`;
+  const sp = pct(a.spoken, a.optins), bk = pct(a.booked, a.spoken), sh = pct(a.showed, a.due);
+  const cell = (big, lab, small, cls) => `<div class="${cls}"><b>${big}</b><span>${lab}</span><small>${small}</small></div>`;
+  const strip = `<section class="since setter-strip">${[
+    cell(fmt(a.optins || 0, "int"), "Opt-ins", `${fmt(a.called || 0, "int")} called · ${last(b.optins ?? null, "")}`, ""),
+    cell(a.median_mins === null || a.median_mins === undefined ? "—" : `${Math.round(a.median_mins)} min`, "Time to first call", `Target under 5 · ${a.called ? `${pct(a.under5, a.called)}% within 5 min` : "no calls yet"}`, tone(a.median_mins ?? null, 5, true)),
+    cell(sp === null ? "—" : sp + "%", "Spoken to", `Target 60% · ${last(pct(b.spoken, b.optins), "%")}`, tone(sp, 60)),
+    cell(bk === null ? "—" : bk + "%", "Booked a call", `Of those spoken to · target 50% · ${fmt(a.booked || 0, "int")} booked`, tone(bk, 50)),
+    cell(sh === null ? "—" : sh + "%", "Showed up", `Target 70% · ${a.due ? `${a.showed} of ${a.due} calls held` : "no calls held yet"}`, tone(sh, 70)),
+  ].join("")}</section>`;
+  const rows = (st.rows || []).filter(r => r.week === wkTh);
+  const yn = v => v ? `<span class="st-yes">Yes</span>` : `<span class="st-no">No</span>`;
+  const when = t => new Date(t).toLocaleString("en-GB", { weekday: "short", hour: "2-digit", minute: "2-digit" });
+  const table = rows.length ? `<div class="table-wrap card"><table class="wk-table setter-table"><thead><tr><th>Name</th><th>Opted in</th><th>First call</th><th>Calls</th><th>Spoke</th><th>Booked</th></tr></thead><tbody>${rows.map(r => `<tr><td>${esc(r.name)}</td><td>${when(r.added)}</td><td class="${r.first_call_mins === null ? "st-r-t" : r.first_call_mins <= 5 ? "st-g-t" : r.first_call_mins <= 15 ? "st-a-t" : "st-r-t"}">${r.first_call_mins === null ? "Not called" : r.first_call_mins + " min"}</td><td>${r.calls}</td><td>${yn(r.spoken)}</td><td>${yn(r.booked)}</td></tr>`).join("")}</tbody></table></div>` : `<p class="tiny">No opt-ins yet this week.</p>`;
+  const od = st.overdue || [];
+  const overdue = od.length ? `<div class="card st-overdue"><b>${od.length} lead${od.length === 1 ? "" : "s"} with overdue call tasks</b><ul>${od.map(o => `<li>${esc(o.name)}: ${o.n} task${o.n === 1 ? "" : "s"}, oldest due ${new Date(o.oldest).toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</li>`).join("")}</ul></div>` : `<div class="card st-overdue ok"><b>No overdue call tasks.</b></div>`;
+  sec.innerHTML = `<div class="section-head"><div><h2>Setter calls</h2><p class="lead-sub">Andrija calling every opt-in, this week (${weekLabel(wkTh)}). Shaun's targets. "Spoken to" = a call of ${st.connected_secs || 30}+ seconds.</p></div></div>
+    ${strip}${overdue}<h3 class="st-h">This week's opt-ins</h3>${table}
+    <p class="tiny live-note">From your CRM, updated every hour (last ${ago(st.updated)}). Counts opt-ins from 23 Nov.</p>`;
+  return sec;
 }
 function s2sAdByAd(AM, label, capCac) {
   const box = el("section", "section divided");
@@ -3332,7 +3392,7 @@ function viewAdmin(main) {
   } else if (S.adminDetail === "coaches") {
     const sorted = [...list].sort((a, b) => b.flags - a.flags || b.risk.score - a.risk.score || n(b.members) - n(a.members));
     const cell = (x, k, v) => `<td class="c-${rag(k, v, x.T)}">${fmt(v, k === "cost_per_client" ? "gbp0" : x.T[k].fmt)}</td>`;
-    box.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Coach</th><th>Members</th><th>MRR</th><th>Net ${monthShort(monthKey(new Date()))}</th><th>Leads 4w</th><th>Called ≤5 min</th><th>Trial show</th><th>Trial → client</th><th>Joined 4w</th><th>ROAS</th><th>Dashboard</th><th>Circle</th><th>CRM</th></tr></thead><tbody>${sorted.map((x, i) => { const D = derive(x.s4, x.c); return `<tr class="click" data-i="${i}"><td><b>${esc(x.c.business || x.c.name)}</b></td><td>${fmt(x.members, "int")}</td><td>${fmt(x.mrr, "gbp0")}</td><td class="${x.net > 0 ? "c-good" : x.net < 0 ? "c-bad" : ""}">${x.net === null ? "—" : (x.net > 0 ? "+" : "") + x.net}</td><td>${fmt(x.s4.leads, "int")}</td>${cell(x, "called_5min", D.called_5min)}${cell(x, "show_rate", D.show_rate)}${cell(x, "trial_to_client", D.trial_to_client)}<td>${fmt(x.s4.new_clients, "int")}</td>${cell(x, "lt_roas", x.D12.lt_roas)}<td>${x.c.last_seen ? ago(x.c.last_seen) : x.c.link_sent_at ? "never" : "no link yet"}</td><td>${x.c.circle_last_seen ? ago(x.c.circle_last_seen) : x.c.circle_status === "not found in Circle" ? "not found" : "—"}</td><td>${crmStatus(x.c)}</td></tr>`; }).join("")}</tbody></table></div>`;
+    box.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Coach</th><th>Members</th><th>MRR</th><th>Net ${monthShort(monthKey(new Date()))}</th><th>Leads 4w</th>${CALLS_FROM_CRM ? "<th>Called ≤5 min</th>" : ""}<th>Trial show</th><th>Trial → client</th><th>Joined 4w</th><th>ROAS</th><th>Dashboard</th><th>Circle</th><th>CRM</th></tr></thead><tbody>${sorted.map((x, i) => { const D = derive(x.s4, x.c); return `<tr class="click" data-i="${i}"><td><b>${esc(x.c.business || x.c.name)}</b></td><td>${fmt(x.members, "int")}</td><td>${fmt(x.mrr, "gbp0")}</td><td class="${x.net > 0 ? "c-good" : x.net < 0 ? "c-bad" : ""}">${x.net === null ? "—" : (x.net > 0 ? "+" : "") + x.net}</td><td>${fmt(x.s4.leads, "int")}</td>${CALLS_FROM_CRM ? cell(x, "called_5min", D.called_5min) : ""}${cell(x, "show_rate", D.show_rate)}${cell(x, "trial_to_client", D.trial_to_client)}<td>${fmt(x.s4.new_clients, "int")}</td>${cell(x, "lt_roas", x.D12.lt_roas)}<td>${x.c.last_seen ? ago(x.c.last_seen) : x.c.link_sent_at ? "never" : "no link yet"}</td><td>${x.c.circle_last_seen ? ago(x.c.circle_last_seen) : x.c.circle_status === "not found in Circle" ? "not found" : "—"}</td><td>${crmStatus(x.c)}</td></tr>`; }).join("")}</tbody></table></div>`;
     box.querySelectorAll("tr.click").forEach(tr => tr.addEventListener("click", () => open(sorted[+tr.dataset.i])));
   } else {
     const mondayMsg = x => { const V = verdict(x), lw = x.rows.find(w => w.week_start === iso(lastMonday())) || {}, p = x.iss[0]; const m = x.mrrChange === null ? "" : `\n• MRR ${x.mrrChange >= 0 ? "up" : "down"} ${fmt(Math.abs(x.mrrChange), "gbp0")} this month`; return `Morning ${firstName(x.c)}, here's your week from your Business Dashboard:\n\n• ${V.head}${x.members !== null ? ` (${x.members} paying members)` : ""}${m}\n• Last week: ${n(lw.leads)} leads, ${n(lw.trials_booked)} trials booked, ${n(lw.new_clients)} new member${n(lw.new_clients) === 1 ? "" : "s"}\n\nThis week's priority: ${p ? p.title + "." : "nothing's leaking, so this is the week to push your ad budget up."}${x.iss.adSpendMissing ? "\n\nPop last week's ad spend in while you're there." : ""}\n\nHave a look: ${linkFor(x.c.code)}`; };
