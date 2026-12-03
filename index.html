@@ -379,7 +379,7 @@ td .btn-ghost { padding: 5px 10px; font-size: 12px; }
 .brand-text b.biz-name { font-size: 22px !important; }
 .tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 6px; }
 .tab { text-align: center; }
-.since { display: grid; grid-template-columns: 150px repeat(5, minmax(0, 1fr)); gap: 1px; background: rgba(140,82,255,.35); border: 1px solid rgba(140,82,255,.45); border-radius: 14px; overflow: hidden; }
+.since { display: grid; grid-template-columns: 150px repeat(var(--since-n, 5), minmax(0, 1fr)); gap: 1px; background: rgba(140,82,255,.35); border: 1px solid rgba(140,82,255,.45); border-radius: 14px; overflow: hidden; }
 .since > * { background: linear-gradient(135deg, rgba(140,82,255,.2), rgba(140,82,255,.05)), var(--panel); padding: 12px 16px; }
 .since .since-when { display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #fff; background: linear-gradient(135deg, var(--accent), var(--accent-deep)); }
 .since div { display: grid; gap: 2px; }
@@ -394,7 +394,7 @@ td.ex-cell { color: var(--ok); font-style: italic; }
 @media (max-width: 600px) {
   .top-row { grid-template-columns: auto 1fr auto; gap: 8px; }
   .brand-text b.biz-name { font-size: 16px !important; }
-  .since { grid-template-columns: repeat(3, 1fr); } .since .since-when { grid-column: 1 / -1; }
+  .since { grid-template-columns: repeat(3, 1fr); } .since .since-when { grid-column: 1 / -1; } .since[style*="--since-n:4"] { grid-template-columns: repeat(2, 1fr); }
   .tabs { display: grid; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; overflow: visible; } .tab { padding: 7px 4px; font-size: 12px; white-space: normal; line-height: 1.2; display: flex; align-items: center; justify-content: center; } /* 4 tabs fit a phone */
 }
 .v-figs { display: flex; gap: 34px; flex-wrap: wrap; margin-top: 8px; }
@@ -425,7 +425,7 @@ td.ex-cell { color: var(--ok); font-style: italic; }
 
 
 .chart { width: 100%; height: auto; display: block; }
-.chart text { fill: var(--fg-3); font: 600 10px var(--font); }
+.chart text { fill: var(--fg-3); font: 600 11px var(--font); }
 .legend { display: flex; gap: 14px; font-size: 12px; color: var(--fg-2); }
 .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
 
@@ -667,6 +667,15 @@ html, body, *, *::before, *::after, svg text { font-family: var(--font) !importa
 
 
 .live-note { text-align: center; }
+/* 3 Dec: coach header = name only, centred; refresh line at the page end; phone headings centred */
+.top-row.solo { grid-template-columns: 1fr !important; justify-items: center; } .top-row.solo .top-left, .top-row.solo .top-right { display: none; }
+.top-row.solo .brand { text-align: center; }
+.live-note.page-end { margin: 28px 0 8px; } .prio-rest { margin-top: 10px; text-align: center; }
+@media (max-width: 760px) {
+  .top-row.solo .brand-text b.biz-name { font-size: 22px !important; -webkit-line-clamp: 2 !important; }
+  .section-head { flex-direction: column; align-items: center !important; text-align: center; }
+  .section-head > div { width: 100%; } .section-head > .legend { justify-content: center; }
+}
 /* priorities use the full width on desktop: text left, CRM button right */
 .hero-fix h2, .hero-fix p { max-width: none; text-wrap: pretty; }
 @media (min-width: 761px) {
@@ -949,7 +958,7 @@ function adMaths(c) {
 function periodRange(p) {
   const lm = lastMonday();
   const weeks = { "4w": 4, "12w": 12, "13w": 13, "26w": 26, "52w": 52 }[p];
-  if (weeks) { const from = addDays(lm, -7 * (weeks - 1)); return { from, to: lm, prevFrom: addDays(from, -7 * weeks), prevTo: addDays(from, -7), label: weeks === 13 ? "last 3 months" : weeks === 26 ? "last 6 months" : weeks === 52 ? "last 12 months" : weeks === 4 ? "last 28 days" : `last ${weeks} weeks`, is28: weeks === 4 }; }
+  if (weeks) { const from = addDays(lm, -7 * (weeks - 1)); return { from, to: lm, prevFrom: addDays(from, -7 * weeks), prevTo: addDays(from, -7), label: weeks === 13 ? "last 3 months" : weeks === 26 ? "last 6 months" : weeks === 52 ? "last 12 months" : weeks === 4 ? "last 4 weeks" : `last ${weeks} weeks`, is28: weeks === 4 }; }
   return { is7: true, from: thisMonday(), to: thisMonday(), label: "last 7 days" };
 }
 const inRange = (rows, a, b) => rows.filter(w => w.week_start >= iso(a) && w.week_start <= iso(b));
@@ -1013,7 +1022,7 @@ function monthRows(c) {
 function issues(c) {
   const T = targetsFor(c), info = c.sync_info || {}, rows = weekRows(c);
   const fc = lastFlowChange(c), fm = fc ? mondayISO(fc.at) : null;
-  const R = periodRange("4w"), roll28 = !(fm && fm > iso(R.from)) && info.daily_w ? lastDaysRows(rows, c, 28) : null; // 16 Nov: same rolling 28 days as the funnel
+  const R = periodRange("4w"), roll28 = !(fm && fm > iso(R.from)) && info.daily_w ? lastDaysRows(rows, c, 28) : null; // 16 Nov: same rolling 4 weeks as the funnel
   const s4w = roll28 ? sumWeeks(roll28, c) : sumWeeks(inRange(rows, fm && fm > iso(R.from) ? parseISO(fm) : R.from, R.to), c), D = derive(s4w, c);
   const out = [], fn = firstName(c);
   // what a lead or an under-target rate is worth, for ranking by money at stake
@@ -1050,7 +1059,7 @@ function issues(c) {
     const r28 = lastDaysRows(rows, c, 28) || inRange(rows, R.from, R.to), left = r28.reduce((a, w) => a + n(w.cancellations), 0), lostFees = r28.reduce((a, w) => a + n(w.fees_left), 0), base = n(info.members_now) + left;
     if (left >= 3 && base && left / base >= 0.08) {
       const pct = Math.round(left / base * 100);
-      out.push({ sev: "bad", key: "churn", lost: lostFees, title: `${left} members left in the last 28 days (−${fmt(lostFees, "gbp0")} a month)`, body: `That's ${pct}% of your members gone in a month. Message every one of them this week: ask why they left and offer a way back. They're listed under Client growth › Recent cancellations.`, msg: `${fn}, ${left} members left in the last 28 days, ${pct}% of your members and ${fmt(lostFees, "gbp0")} a month gone. Message every one this week, find out why, and offer them a way back. Then fix whatever they tell you.` });
+      out.push({ sev: "bad", key: "churn", lost: lostFees, title: `${left} members left in the last 4 weeks (−${fmt(lostFees, "gbp0")} a month)`, body: `That's ${pct}% of your members gone in a month. Message every one of them this week: ask why they left and offer a way back. They're listed under Client growth › Recent cancellations.`, msg: `${fn}, ${left} members left in the last 4 weeks, ${pct}% of your members and ${fmt(lostFees, "gbp0")} a month gone. Message every one this week, find out why, and offer them a way back. Then fix whatever they tell you.` });
     }
   }
   const order = (c.flow === "nocall" ? ["hold_rate", "confirm_rate"] : ["call_book_rate", "call_show_rate", "call_to_trial"]).concat(["show_rate", "trial_to_client", "cpl", "cost_per_client"]);
@@ -1058,7 +1067,7 @@ function issues(c) {
   if (!freshFlow) for (const k of [...order].sort((a, b) => rateWorth(b) - rateWorth(a))) { // of the rates under target, the one costing the most
     if (rag(k, D[k], T) !== "bad") continue;
     if ((k === "call_show_rate" || k === "show_rate") && (unm >= 5 || showUnreliable(inRange(rows, R.from, R.to), k))) continue; // unmarked appointments make these unreliable
-    out.push({ sev: "bad", key: k, title: `${T[k].label}: ${fmt(D[k], T[k].fmt)} (target ${tgt(T[k])})`, body: ADVICE[k], msg: `${fn}, your ${T[k].label.toLowerCase()} is ${fmt(D[k], T[k].fmt)} over the last 28 days against a target of ${tgt(T[k])}. ${ADVICE[k]}` });
+    out.push({ sev: "bad", key: k, title: `${T[k].label}: ${fmt(D[k], T[k].fmt)} (target ${tgt(T[k])})`, body: ADVICE[k], msg: `${fn}, your ${T[k].label.toLowerCase()} is ${fmt(D[k], T[k].fmt)} over the last 4 weeks against a target of ${tgt(T[k])}. ${ADVICE[k]}` });
     break;
   }
   const lw = rows.find(w => w.week_start === iso(lastMonday()));
@@ -1132,14 +1141,15 @@ function render() {
   if (me.is_admin && !S.viewing) tabs = [["s2s", "My business"], ["s2sads", "Advertising"], ["admin", "My coaches"]];
   else { tabs = [["dash", "Business"], ["ads", "Marketing Stats"], ["log", "Business Log"], ["settings", "Settings"]]; if (S.tab === "money" || S.tab === "week") { S.logOpen = S.tab; S.logPart = "biz"; S.tab = "log"; } } // Profit & Loss and Weekly numbers now live in the Log
   if (!tabs.some(t => t[0] === S.tab) && !(S.tab === "manage" && me.is_admin && !S.viewing)) S.tab = tabs[0][0];
-  app.innerHTML = `<header class="top"><div class="wrap"><div class="top-row">
+  const solo = !me.is_admin; // a coach only ever sees their own dashboard: no log out, name centred (Robbie 3 Dec)
+  app.innerHTML = `<header class="top"><div class="wrap"><div class="top-row${solo ? " solo" : ""}">
       <div class="top-left">${S.viewing ? `<button class="back-btn" id="back" aria-label="Back to all coaches">‹ All coaches</button><button class="back-btn preview-btn${S.coachPreview ? " on" : ""}" id="coach-preview" aria-pressed="${!!S.coachPreview}">${S.coachPreview ? "Coach preview on" : "Preview as coach"}</button>` : ""}</div>
       <div class="brand"><div class="brand-text"><span class="brand-kicker">Systems to Scale</span><b class="biz-name">${esc(S.viewing || !me.is_admin ? displayName(c) : S.tab === "s2s" ? "Your business" : S.tab === "s2sads" ? "Your advertising" : S.tab === "manage" ? "Coaches & links" : "Your coaches")}</b></div></div>
-      <div class="top-right"><button class="btn-ghost" id="logout">Log out</button></div></div>
+      <div class="top-right">${solo || S.coachPreview ? "" : `<button class="btn-ghost" id="logout">Log out</button>`}</div></div>
     <nav class="tabs" role="tablist">${tabs.map(([k, l]) => `<button class="tab" role="tab" data-tab="${k}" aria-selected="${S.tab === k || (S.tab === "manage" && k === "admin")}">${({ "Marketing Stats": "Marketing", "Business Log": "Log", "My business": "Business" })[l] ? `<span class="t-long">${l}</span><span class="t-short">${({ "Marketing Stats": "Marketing", "Business Log": "Log", "My business": "Business" })[l]}</span>` : l}</button>`).join("")}</nav></div></header>
   ${S.coachPreview ? `<div class="wrap"><div class="preview-banner"><b>Coach preview.</b> This is what ${esc(displayName(c))} sees, input boxes and all. Nothing you type here is saved.</div></div>` : ""}<main class="wrap" id="main"></main>`;
   app.querySelectorAll(".tab").forEach(b => b.addEventListener("click", () => { S.tab = b.dataset.tab; render(); scrollTo(0, 0); }));
-  document.getElementById("logout").addEventListener("click", () => { try { localStorage.removeItem("s2s_dash_code"); } catch (e) {} Object.assign(S, { code: null, me: null, admin: null, viewing: null }); renderLogin(); });
+  document.getElementById("logout")?.addEventListener("click", () => { try { localStorage.removeItem("s2s_dash_code"); } catch (e) {} Object.assign(S, { code: null, me: null, admin: null, viewing: null }); renderLogin(); });
   document.getElementById("coach-preview")?.addEventListener("click", () => { S.coachPreview = !S.coachPreview; render(); });
   document.getElementById("back")?.addEventListener("click", () => { S.coachPreview = false; S.viewing = null; S.tab = "admin"; render(); scrollTo(0, 0); });
   const main = document.getElementById("main");
@@ -1200,7 +1210,7 @@ function model(c) {
 }
 function seg(id, opts, cur) { return `<div class="seg" id="${id}" role="group" aria-label="Period">${opts.map(([k, l]) => `<button type="button" data-v="${k}" aria-pressed="${cur === k}">${l}</button>`).join("")}</div>`; }
 function onSeg(root, id, fn) { root.querySelectorAll(`#${id} button`).forEach(b => b.addEventListener("click", () => fn(b.dataset.v))); }
-const SEG_PERIOD = [["7d", "7 days"],["4w", "28 days"], ["13w", "3 months"], ["26w", "6 months"], ["52w", "12 months"]];
+const SEG_PERIOD = [["7d", "7 days"],["4w", "4 weeks"], ["13w", "3 months"], ["26w", "6 months"], ["52w", "12 months"]];
 const CRM_HOST = "https://app.gohighlevel.com";
 const CRM_PAGES = { unconfirmed: ["calendars/appointments", "Open your appointments"], missed: ["conversations/conversations", "Open Conversations"], uncalled: ["opportunities/list", "Open your new leads"], unmarked: ["calendars/appointments", "Open your appointments"], call_show_rate: ["calendars/appointments", "Open your appointments"], show_rate: ["calendars/appointments", "Open your appointments"], call_book_rate: ["opportunities/list", "Open your pipeline"], call_to_trial: ["opportunities/list", "Open your pipeline"], trial_to_client: ["opportunities/list", "Open your pipeline"], hold_rate: ["opportunities/list", "Open your pipeline"], confirm_rate: ["opportunities/list", "Open your pipeline"] };
 function crmLink(c, key) { const loc = c.sync_info?.brand?.location; const p = CRM_PAGES[key]; return loc && p && /^[A-Za-z0-9]+$/.test(loc) ? `${CRM_HOST}/v2/location/${loc}/${p[0]}` : null; }
@@ -1220,22 +1230,22 @@ function sinceStrip(M, P) {
   }
   const items = [["New leads", v.leads], ...(M.c.flow === "nocall" ? [] : [["Calls booked", v.calls_booked]]), ["Trials booked", v.trials_booked], ["New members", v.joined, P.money && n(P.feesAdded) ? `+${fmt(P.feesAdded, "gbp0")} MRR` : ""], ["Cancellations", v.left, P.money && n(P.feesLeft) ? `−${fmt(P.feesLeft, "gbp0")} MRR` : ""]];
   const anySub = items.some(x => x[2]);
-  return `<section class="since"><span class="since-when">${when}</span>${items.map(([l, x, sub]) => `<div><b class="${l === "Cancellations" && x > 0 ? "down" : l === "New members" && x > 0 ? "up" : ""}">${x}</b><span>${l}</span>${sub ? `<small class="since-sub ${l === "New members" ? "up" : v.left > 0 ? "down" : ""}">${sub}</small>` : anySub ? `<small class="since-sub">&nbsp;</small>` : ""}</div>`).join("")}</section>`; // every cell gets the same rows so the numbers line up
+  return `<section class="since" style="--since-n:${items.length}"><span class="since-when">${when}</span>${items.map(([l, x, sub]) => `<div><b class="${l === "Cancellations" && x > 0 ? "down" : l === "New members" && x > 0 ? "up" : ""}">${x}</b><span>${l}</span>${sub ? `<small class="since-sub ${l === "New members" ? "up" : v.left > 0 ? "down" : ""}">${sub}</small>` : anySub ? `<small class="since-sub">&nbsp;</small>` : ""}</div>`).join("")}</section>`; // every cell gets the same rows so the numbers line up
 }
 function verdict(M) {
   const V = memberVerdict(M), m = M.mrrChange === null ? null : Math.round(M.mrrChange);
   if (m === null) return V; // no MRR figure: fall back to members
   return { ...V, cls: m > 0 ? "up" : m < 0 ? "down" : "flat", title: m > 0 ? "Your business is growing" : m < 0 ? "Your business is down" : "Your business is holding steady" };
 }
-const PAGE_SEG = [["7d", "7 days"], ["4w", "28 days"], ["13w", "3 months"], ["26w", "6 months"], ["52w", "12 months"]];
+const PAGE_SEG = [["7d", "7 days"], ["4w", "4 weeks"], ["13w", "3 months"], ["26w", "6 months"], ["52w", "12 months"]];
 const cap = s => s[0].toUpperCase() + s.slice(1);
 function pagePeriod(M, p) {
   const w = { "7d": 1, "4w": 4, "13w": 13, "26w": 26, "52w": 52 }[p] || (/^w\d+$/.test(p) ? +p.slice(1) : 4), from = addDays(thisMonday(), -7 * (w - 1)), to = thisMonday();
   const prevFrom = addDays(from, -7 * w), prevTo = addDays(from, -7), c = M.c;
-  let rows = inRange(M.rows, from, to), prevRows = inRange(M.rows, prevFrom, prevTo), label = { 1: "this week", 4: "last 28 days", 13: "last 3 months", 26: "last 6 months", 52: "last 12 months" }[w] || `last ${w} weeks`, ago = { 1: "at the start of this week", 4: "28 days ago", 13: "three months ago", 26: "six months ago", 52: "a year ago" }[w];
+  let rows = inRange(M.rows, from, to), prevRows = inRange(M.rows, prevFrom, prevTo), label = { 1: "this week", 4: "last 4 weeks", 13: "last 3 months", 26: "last 6 months", 52: "last 12 months" }[w] || `last ${w} weeks`, ago = { 1: "at the start of this week", 4: "4 weeks ago", 13: "three months ago", 26: "six months ago", 52: "a year ago" }[w];
   const dw = M.info.daily_w;
   const rolled = (w === 1 || w === 4) && dw ? lastDaysRows(M.rows, c, w * 7) : null;
-  if (rolled) { // rolling 7 or 28 days, straight from the daily counts
+  if (rolled) { // rolling 7 or 4 weeks, straight from the daily counts
     const days = w * 7, span = (a, b) => { const r = {}; for (let i = a; i <= b; i++) for (const [k, v] of Object.entries(dw[iso(addDays(new Date(), -i))] || {})) r[k] = (r[k] || 0) + n(v); return r; };
     const prevSpend = w === 4 ? spendOver(M.rows, 7, 4) : null;
     rows = rolled; prevRows = [{ revenue: 0, ...span(days, 2 * days - 1), ...(has(prevSpend) ? { ad_spend: prevSpend } : {}) }];
@@ -1341,9 +1351,8 @@ function viewDash(main) {
     const when = gap <= 0 ? "Target hit. Time to set a bigger one." : ms.length < 3 ? "You'll get an estimated date once there are 3 months of data." : perMonth > 0 ? `At your current pace (+${fmt(perMonth, "gbp0")} a month) you'll hit it around ${new Date(new Date().getFullYear(), new Date().getMonth() + Math.ceil(gap / perMonth), 1).toLocaleDateString("en-GB", { month: "long", year: "numeric" })}.` : "At your current pace you won't get there. You need more revenue joining than leaving every month.";
     big.appendChild(el("div", "goal", `<div class="goal-top"><span><b>${fmt(M.mrr, "gbp0")}</b> of your <b>${fmt(M.goal, "gbp0")}</b> a month target</span><span class="tiny">${gap > 0 ? `${fmt(gap, "gbp0")} to go · about ${Math.ceil(gap / Math.max(1, perMember))} more members at ${fmt(perMember, "gbp0")}, or put your prices up` : ""}</span></div><div class="goal-track"><div class="goal-bar" style="width:${Math.min(100, M.mrr / M.goal * 100)}%"></div></div><p class="tiny">${esc(when)}</p>`));
   }
-  main.insertAdjacentHTML("beforeend", sinceStrip(M, P) + (sy ? `<p class="tiny live-note">Live from your CRM · ${ago(c.last_sync)}<button type="button" class="refresh-btn" id="crm-refresh">Refresh</button></p>` : ""));
+  main.insertAdjacentHTML("beforeend", sinceStrip(M, P));
   if (big.children.length) { big.className = "goal-below"; main.appendChild(big); } // target sits under the stats strip
-  main.querySelector("#crm-refresh")?.addEventListener("click", ev => refreshCrm(ev.target, c));
   main.querySelector("#go-spend")?.addEventListener("click", e => { e.preventDefault(); goLog("paid"); });
   main.querySelector("#add-costs")?.addEventListener("click", e => { e.preventDefault(); goLog("money"); });
 
@@ -1353,7 +1362,7 @@ function viewDash(main) {
     ${clearedProgress(M)}${top3.length ? `<div class="prio-list">${top3.map((p, i) => `<div class="hero-fix ${p.sev} ${i ? "small" : ""}"><span class="prio-n">${i + 1}</span><div><h2>${esc(p.title)}</h2><p>${esc(p.body)}</p>${crmLink(M.c, p.key) ? `<a class="crm-link" href="${crmLink(M.c, p.key)}" target="_blank" rel="noopener">${crmLabel(p.key)}</a>` : ""}</div></div>`).join("")}</div>`
       : (() => { const R4 = periodRange("4w"), r4 = inRange(rows, R4.from, R4.to), uk = ["call_show_rate", "show_rate"].filter(k => (k !== "call_show_rate" || c.flow !== "nocall") && showUnreliable(r4, k));
         return uk.length ? `<div class="hero-fix ok"><div><h2>Nothing urgent right now</h2><p>One thing can't be judged yet: most of your ${uk.includes("call_show_rate") ? "calls" : "trials"} aren't marked showed or no-show in your CRM. Mark each one in the calendar on the day and your show rate gets checked here.</p></div></div>`
-          : `<div class="hero-fix good"><div><h2>Nothing's leaking right now</h2><p>Every step is on target for the last 4 weeks. This is when you scale: raise the ad budget 20% at a time and watch cost per lead.</p></div></div>`; })()}`));
+          : `<div class="hero-fix good"><div><h2>Nothing's leaking right now</h2><p>Every step is on target for the last 4 weeks. This is when you scale: raise the ad budget 20% at a time and watch cost per lead.</p></div></div>`; })()}${top3.length && top3.length < 3 ? `<p class="tiny prio-rest">That's everything below target right now. The rest of your numbers are on track.</p>` : ""}`));
 
   // 5. two charts that tell the story
   const firstM = M.months.findIndex(m => n(m.revenue) > 0 || n(m.members) > 0), gHist = M.months.slice(Math.max(firstM < 0 ? 0 : firstM, M.months.length - ({ "26w": 6, "52w": 12 }[S.period] || 3)));
@@ -1391,9 +1400,13 @@ function viewDash(main) {
   det.querySelectorAll(".subtab").forEach(b => b.addEventListener("click", () => { S.detail = b.dataset.d; render(); document.getElementById("detail")?.scrollIntoView({ block: "nearest" }); }));
   const box = det.querySelector("#detail");
   ({ funnel: detailFunnel, year: detailYear, speed: detailSpeed, weeks: detailWeeks, compare: detailCompare })[S.detail](box, M, last12);
+  if (sy) { // freshness + refresh at the very bottom (Robbie 3 Dec)
+    main.insertAdjacentHTML("beforeend", `<p class="tiny live-note page-end">Numbers live from your CRM · updated ${ago(c.last_sync)}<button type="button" class="refresh-btn" id="crm-refresh">Refresh now</button></p>`);
+    main.querySelector("#crm-refresh")?.addEventListener("click", ev => refreshCrm(ev.target, c));
+  }
 }
 /* Monthly churn for the page filter, against the same length of time before (Robbie 16 Nov).
-   7/28 days: cancellations ÷ members at the start, scaled to a month. 3/6/12 months: whole months pooled
+   7/4 weeks: cancellations ÷ members at the start, scaled to a month. 3/6/12 months: whole months pooled
    (cancellations ÷ members at the start of each month), same window as the other boxes. */
 function periodChurn(M, P) {
   if (!M.sy || M.members === null) return null;
@@ -1405,7 +1418,7 @@ function periodChurn(M, P) {
     return { now: pool(idx - N + 1, idx), before: idx - N >= 1 ? pool(idx - 2 * N + 1, idx - N) : null, label: P.label, prevLabel: `the ${N} months before` };
   }
   const days = P.weeks * 7, scale = 30.44 / days, start = M.members - P.members, pNet = n(P.prev.new_clients) - n(P.prev.cancellations), pStart = start - pNet;
-  return { now: start > 0 ? { churn: P.left / start * 100 * scale, left: P.left, start } : null, before: pStart > 0 && P.prev.cancellations !== undefined ? { churn: n(P.prev.cancellations) / pStart * 100 * scale, left: n(P.prev.cancellations) } : null, label: P.label, prevLabel: `the ${days === 7 ? "7" : "28"} days before` };
+  return { now: start > 0 ? { churn: P.left / start * 100 * scale, left: P.left, start } : null, before: pStart > 0 && P.prev.cancellations !== undefined ? { churn: n(P.prev.cancellations) / pStart * 100 * scale, left: n(P.prev.cancellations) } : null, label: P.label, prevLabel: days === 7 ? "the 7 days before" : "the 4 weeks before" };
 }
 const SMALL_CHURN = 30; // under 30 members at the start, one cancellation swings the % too much to colour it
 const churnTone = (v, start) => start !== undefined && start !== null && start < SMALL_CHURN ? "" : v <= 5 ? "up" : v > 10 ? "down" : "amber";
@@ -1425,7 +1438,7 @@ function targetLine(M) {
 }
 function cancelsCard(M, P) {
   if (!M.sy || !M.info.recent_cancels) return null;
-  // same window as the Cancellations box: rolling for 7 and 28 days, whole months from 3 months up
+  // same window as the Cancellations box: rolling for 7 and 4 weeks, whole months from 3 months up
   const months = { "13w": 3, "26w": 6, "52w": 12 }[S.period], now = new Date(), from = months ? iso(new Date(now.getFullYear(), now.getMonth() - months + 1, 1)) : iso(addDays(now, -((S.period === "7d" ? 7 : 28) - 1)));
   const all = M.info.recent_cancels.filter(x => iso(new Date(x.at)) >= from), list = all.slice(0, 5), period = cap(P.label);
   const when = s => new Date(s).toLocaleDateString("en-GB", { day: "numeric", month: "short" }), stay = m => m < 1 ? "under a month" : Math.round(m) === 1 ? "1 month" : Math.round(m) + " months";
@@ -1576,7 +1589,7 @@ function greeting(c) { const h = new Date().getHours(); return "Good " + (h < 12
 function membersChart(hist, goal, money) {
   const card = el("div");
   if (hist.length < 2) { card.innerHTML = `<p class="tiny">Needs two months of data.</p>`; return card; }
-  const W = 560, H = 220, L = 46, Rr = 46, Tt = 22, B = 44; // 16 Nov: room for "128 members" at the edges
+  const sm = innerWidth < 700, W = sm ? 360 : 560, H = sm ? 250 : 236, L = sm ? 34 : 46, Rr = sm ? 34 : 46, Tt = 24, B = 54; // phones draw at phone size so labels stay readable (3 Dec)
   const val = m => n(money ? m.mrr : m.members), show = v => fmt(v, money ? "gbp0" : "int");
   const top = Math.max(money ? 100 : 5, ...hist.map(val)), drawGoal = goal && goal <= top * 2.5 ? goal : 0; // a far-off target would squash the line
   const maxV = Math.max(top, drawGoal) * 1.12;
@@ -1590,15 +1603,15 @@ function membersChart(hist, goal, money) {
     <path d="${area}" fill="url(#mg)"/><path d="${line}" fill="none" stroke="#A47BFF" stroke-width="3" stroke-linejoin="round"/>
     ${hist.map((m, i) => `<g><title>${m.full || monthLabel(m.month)}: ${show(val(m))}${money ? (has(m.members) ? `, ${fmt(m.members, "int")} members` : "") : " members"}</title><circle cx="${x(i)}" cy="${y(val(m))}" r="${i === hist.length - 1 ? 6 : 4}" fill="${i === hist.length - 1 ? "#fff" : "#A47BFF"}"/>
       <text x="${x(i)}" y="${y(val(m)) - 11}" text-anchor="middle" style="fill:#fff;font-weight:800;font-size:12px">${show(val(m))}</text>
-      <text x="${x(i)}" y="${H - 20}" text-anchor="middle">${m.label || monthShort(m.month)}</text>
-      ${money && has(m.members) ? `<text x="${x(i)}" y="${H - 5}" text-anchor="middle" style="fill:#A9B6C8;font-weight:700">${fmt(m.members, "int")}<tspan class="m-word"> members</tspan></text>` : ""}</g>`).join("")}
+      <text x="${x(i)}" y="${H - 26}" text-anchor="middle">${m.label || monthShort(m.month)}</text>
+      ${money && has(m.members) ? `<text x="${x(i)}" y="${H - 8}" text-anchor="middle" style="fill:#A9B6C8;font-weight:700">${fmt(m.members, "int")}<tspan class="m-word"> members</tspan></text>` : ""}</g>`).join("")}
   </svg>`;
   return card;
 }
 function joinLeaveChart(pts) {
   const card = el("div");
   if (!pts.length) { card.innerHTML = `<p class="tiny">No months yet.</p>`; return card; }
-  const W = 560, H = 220, L = 20, Rr = 20, Tt = 22, B = 44;
+  const sm = innerWidth < 700, W = sm ? 360 : 560, H = sm ? 260 : 236, L = 14, Rr = 14, Tt = 24, B = 58;
   const maxUp = Math.max(2, ...pts.map(p => p.j)), maxDn = Math.max(1, ...pts.map(p => p.l));
   const span = maxUp + maxDn, zero = Tt + (H - Tt - B) * (maxUp / span), unit = (H - Tt - B) / span;
   const band = (W - L - Rr) / pts.length, bw = Math.min(56, band * .5), x = i => L + band * i + band / 2;
@@ -1608,8 +1621,8 @@ function joinLeaveChart(pts) {
       return `<g><title>${p.full}: ${p.j} joined, ${p.l} left, net ${net >= 0 ? "+" : ""}${net}</title>
         ${p.j ? `<rect x="${x(i) - bw / 2}" y="${zero - p.j * unit}" width="${bw}" height="${p.j * unit}" rx="4" fill="#2BC48A"/><text x="${x(i)}" y="${zero - p.j * unit - 5}" text-anchor="middle" style="fill:#fff;font-weight:700;font-size:12px">+${p.j}</text>` : ""}
         ${p.l ? `<rect x="${x(i) - bw / 2}" y="${zero + 1}" width="${bw}" height="${p.l * unit}" rx="4" fill="#F0566A"/><text x="${x(i)}" y="${zero + p.l * unit + 13}" text-anchor="middle" style="fill:#F0566A;font-weight:700;font-size:12px">−${p.l}</text>` : ""}
-        <text x="${x(i)}" y="${H - 20}" text-anchor="middle">${p.label}</text>
-        <text x="${x(i)}" y="${H - 5}" text-anchor="middle" style="fill:${tone > 0 ? "#2BC48A" : tone < 0 ? "#F0566A" : "#6B7C93"};font-weight:700">${hasF ? `${p.fees > 0 ? "+" : ""}${fmt(p.fees, "gbp0")}` : `net ${net > 0 ? "+" : ""}${net}`}</text></g>`; }).join("")}
+        <text x="${x(i)}" y="${H - 26}" text-anchor="middle">${p.label}</text>
+        <text x="${x(i)}" y="${H - 8}" text-anchor="middle" style="fill:${tone > 0 ? "#2BC48A" : tone < 0 ? "#F0566A" : "#6B7C93"};font-weight:700">${hasF ? `${p.fees > 0 ? "+" : ""}${fmt(p.fees, "gbp0")}` : `net ${net > 0 ? "+" : ""}${net}`}</text></g>`; }).join("")}
   </svg>`;
   return card;
 }
@@ -1999,7 +2012,7 @@ function paidAds(main, mode = "stats") {
   }
   const last = []; for (let i = 12; i >= 0; i--) { const wk = iso(addDays(lastMonday(), -7 * i)); last.push({ wk, w: rows.find(x => x.week_start === wk) }); }
 
-  // table rows: weekly for 7 / 28 days and in the log, monthly for 3, 6 and 12 months
+  // table rows: weekly for 7 / 4 weeks and in the log, monthly for 3, 6 and 12 months
   const lsOn = example || !!c.sync_info?.lead_source?.used, byMonth = mode === "stats" && ["13w", "26w", "52w"].includes(S.chPeriod);
   const rowOf = w => ({ sp: w && has(w.ad_spend) ? n(w.ad_spend) : null, al: w ? (sy || example ? n(w.leads_paid) : n(w.leads)) : 0, nc: w && lsOn ? n(w.src_joined_paid) : null, raw: w?.ad_spend });
   let tRows;
@@ -2026,13 +2039,13 @@ function paidAds(main, mode = "stats") {
   if (mode === "stats" && c.meta?.error) main.appendChild(el("section", "card meta-card", `<span class="eyebrow">Meta ads</span><h3>Can't read the ad account yet</h3><p class="muted small">${esc(c.meta.error)}</p>`));
   // what Meta unlocks: skipped while the whole tab is already showing example numbers (one lot of examples is enough)
   if (!c.meta?.error && (!example || adminEx())) main.appendChild(el("section", "card meta-card", `<div class="row" style="justify-content:space-between"><div><span class="eyebrow">Coming next · preview</span><h3>Connect Meta and this tab fills itself</h3></div><span class="pill none">Example numbers, not yours</span></div>
-    <p class="muted small">Once your ad account is shared with Systems to Scale (view-only), ad spend comes straight from Meta every night, so there's nothing to type, and you get every ad broken down like this (last 28 days):</p>
+    <p class="muted small">Once your ad account is shared with Systems to Scale (view-only), ad spend comes straight from Meta every night, so there's nothing to type, and you get every ad broken down like this (last 4 weeks):</p>
     ${exampleAdTable()}
     <p class="tiny">Each verdict compares the ad with your average cost per lead. "Tired" means the same parents have seen it too often: time for a new ad.</p>`));
 
 
 }
-/* the coach's own ads, last 28 days, from coach-meta-sync. Verdicts compare each ad with the account's own average cost per lead. */
+/* the coach's own ads, last 4 weeks, from coach-meta-sync. Verdicts compare each ad with the account's own average cost per lead. */
 function realAdSection(c) {
   const m = c.meta, ads = (m.ads || []).filter(a => a.spend > 0), cur = m.currency === "GBP" || !m.currency ? "£" : m.currency + " ";
   const T = ads.reduce((t, a) => ({ spend: t.spend + a.spend, imp: t.imp + a.impressions, clicks: t.clicks + a.clicks, leads: t.leads + a.leads }), { spend: 0, imp: 0, clicks: 0, leads: 0 });
@@ -2048,13 +2061,13 @@ function realAdSection(c) {
   const g = (v, good, ok) => v >= good ? "c-good" : v >= ok ? "c-ok" : "c-bad";
   const row = a => { const cpl = a.leads ? a.spend / a.leads : null, hook = a.video && a.impressions ? a.plays3s / a.impressions * 100 : null, [vc, vt] = verdict(a), off = a.status && a.status !== "ACTIVE";
     return `<tr${off ? ' class="muted"' : ""}><td>${esc(a.name)}${off ? ` <span class="pill none">${a.status === "PAUSED" || a.status === "CAMPAIGN_PAUSED" || a.status === "ADSET_PAUSED" ? "off" : esc(String(a.status).toLowerCase().replace(/_/g, " "))}</span>` : ""}<br><small class="muted">${esc(a.campaign || "")}</small></td><td>${money(a.spend)}</td><td>${a.leads}</td><td class="${cpl === null || !avg ? "" : cpl <= avg ? "c-good" : cpl <= avg * 1.5 ? "c-ok" : "c-bad"}">${cpl === null ? "—" : money(cpl)}</td><td><span class="pill ${vc}">${vt}</span></td></tr>`; };
-  const sec = el("section", "section divided", `<div class="section-head"><div><h2>Ad by ad</h2><p class="lead-sub">Last 28 days, straight from your Meta ad account${m.account ? ` (${esc(m.account)})` : ""}. Synced ${ago(m.synced_at)}.</p></div></div>
+  const sec = el("section", "section divided", `<div class="section-head"><div><h2>Ad by ad</h2><p class="lead-sub">Last 4 weeks, straight from your Meta ad account${m.account ? ` (${esc(m.account)})` : ""}. Synced ${ago(m.synced_at)}.</p></div></div>
     <div class="table-wrap card"><table class="ads5"><thead><tr><th>Ad</th><th>Spend</th><th>Leads</th><th>Cost per lead</th><th>Verdict</th></tr></thead><tbody>
     ${shown.map(row).join("")}
     <tr><td><b>All ads${ads.length > shown.length ? ` (${ads.length})` : ""}</b></td><td><b>${money(T.spend)}</b></td><td><b>${T.leads}</b></td><td><b>${avg ? money(avg) : "—"}</b></td><td></td></tr>
     </tbody></table></div>
     ${ads.length > 5 ? `<p class="tiny" style="text-align:center"><button type="button" class="refresh-btn" id="all-ads">${S.allAds ? "Show top 5 only" : `Show all ${ads.length} ads`}</button></p>` : ""}
-    <p class="tiny ret-note">Live ads first, then by spend. Leads are Meta's own count (form fills) over the last 28 days, so they can differ a little from Results above, which counts whole weeks and the leads that reached your CRM. Each verdict compares the ad with your average cost per lead (${avg ? money(avg) : "—"}). "Tired" means the same parents have seen it too often: time for a new ad.</p>`);
+    <p class="tiny ret-note">Live ads first, then by spend. Leads are Meta's own count (form fills) over the last 4 weeks, so they can differ a little from Results above, which counts whole weeks and the leads that reached your CRM. Each verdict compares the ad with your average cost per lead (${avg ? money(avg) : "—"}). "Tired" means the same parents have seen it too often: time for a new ad.</p>`);
   sec.querySelector("#all-ads")?.addEventListener("click", () => { S.allAds = !S.allAds; render(); });
   return sec;
 }
@@ -2437,7 +2450,7 @@ function viewChannel(main, ch, mode = "stats") {
   const boxes = sec.querySelector(".ch-boxes");
   if (boxes && boxes.children.length === 1) boxes.insertAdjacentHTML("beforeend", ch === "referral"
     ? `<div class="card ch-box plain"><span class="ch-kicker">Rewards</span><b class="ch-name">All paid</b><span class="ch-tip">Every family's been asked this month too. Nice.</span></div>`
-    : `<div class="card ch-box plain"><span class="ch-kicker">Weakest</span><b class="ch-name">Not enough to compare yet</b><span class="ch-tip">${R.is7 ? "7 days is too short. Try 28 days." : "Keep logging and it shows here."}</span></div>`);
+    : `<div class="card ch-box plain"><span class="ch-kicker">Weakest</span><b class="ch-name">Not enough to compare yet</b><span class="ch-tip">${R.is7 ? "7 days is too short. Try 4 weeks." : "Keep logging and it shows here."}</span></div>`);
   if (mode === "stats") {
     main.appendChild(sec); main.appendChild(nums);
     if (CH_LISTS[ch]) viewList(main, ch, CH_LISTS[ch], "stats");
@@ -2907,7 +2920,7 @@ function viewS2S(main) {
   const pageBar = el("div", "filter-row centre", seg("page-p", PAGE_SEG, S.period));
   main.appendChild(pageBar); onSeg(pageBar, "page-p", v => { S.period = v; render(); });
 
-  const days = { "7d": 7, "4w": 28, "13w": 91, "26w": 182, "52w": 364 }[S.period], label = { "7d": "last 7 days", "4w": "last 28 days", "13w": "last 3 months", "26w": "last 6 months", "52w": "last 12 months" }[S.period], inP = "in the " + label;
+  const days = { "7d": 7, "4w": 28, "13w": 91, "26w": 182, "52w": 364 }[S.period], label = { "7d": "last 7 days", "4w": "last 4 weeks", "13w": "last 3 months", "26w": "last 6 months", "52w": "last 12 months" }[S.period], inP = "in the " + label;
   const today = iso(new Date()), from = iso(addDays(new Date(), -days)), subs = d.subs || [];
   // a subscription counts from its start date until its end date (failed payments still being chased stay in)
   const snap = day => { const L = subs.filter(s => s.start <= day && (!s.end || s.end > day)), M = L.filter(s => s.product === "Mentorship"), C = L.filter(s => s.product === "CRM"), u = a => new Set(a.map(s => s.client)).size, t = a => a.reduce((x, s) => x + n(s.amount), 0); return { L, mrr: t(L), ment: t(M), crm: t(C), clients: u(L), mentC: u(M), crmC: u(C) }; };
@@ -2962,7 +2975,7 @@ function s2sCostsSection(main, d, allIn) {
   if (!C || !M.length) return;
   const mon = m => monthShort(m + "-01"), pct = v => v === null ? "—" : Math.round(v * 100) + "%", g = v => fmt(v, "gbp0");
   const tot = k => M.reduce((a, m) => a + m[k], 0), rev3 = tot("revenue"), gm3 = rev3 ? tot("gp") / rev3 : null, nm3 = rev3 ? tot("profit") / rev3 : null;
-  // right now: this month's recurring revenue, ads at the last 28 days' pace, everything else at the regular monthly figure
+  // right now: this month's recurring revenue, ads at the last 4 weeks' pace, everything else at the regular monthly figure
   const ads = s2sMetaByMonth(d), cut = iso(addDays(new Date(), -28)), ad28 = (d.meta?.ads || []).reduce((a, x) => a + Object.entries(x.days || {}).filter(([day]) => day > cut).reduce((b, [, v]) => b + n(v[0]), 0), 0);
   const feeRate = rev3 ? tot("fees") / rev3 : 0.03, R = C.regular || {}, grpSum = gr => C.lines.filter(l => l.group === gr).reduce((a, l) => a + n(R[l.key]), 0);
   const nowAds = ad28 * 30.44 / 28, nowFees = allIn * feeRate, nowDel = grpSum("delivery") + nowFees, nowAcq = grpSum("acquisition") + nowAds, nowOv = grpSum("overhead");
@@ -3048,7 +3061,7 @@ function s2sWorth(subs) {
   return { worth, cap: Math.round(worth / 3 / 10) * 10, arpu, seenArpu, stay: ch.stay, churn: ch, ltv, margin: gm, n: cohort.length, lost, seenStay, cohort };
 }
 const setterCost = (from, to) => { const a = from < SETTER_START ? SETTER_START : from; return a >= to ? 0 : SETTER_MONTHLY * (parseISO(to) - parseISO(a)) / (30.44 * 864e5); };
-const ADS_SEG = [["7d", "7 days"], ["4w", "28 days"], ["sep", "Since 1 Sep"], ["13w", "3 months"], ["26w", "6 months"], ["52w", "12 months"]], SETTER_START = "2026-09-01";
+const ADS_SEG = [["7d", "7 days"], ["4w", "4 weeks"], ["sep", "Since 1 Sep"], ["13w", "3 months"], ["26w", "6 months"], ["52w", "12 months"]], SETTER_START = "2026-09-01";
 function viewS2SAds(main) {
   const d = S.s2s || {}, subs = d.subs || [], own = (S.admin || []).find(c => c.is_own);
   if (!ADS_SEG.some(x => x[0] === S.adsPeriod)) S.adsPeriod = "sep";
