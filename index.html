@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Business Dashboard</title>
+<link rel="apple-touch-icon" href="icon/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="S2S Dashboard">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#060D19">
 <meta name="robots" content="noindex, nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1132,9 +1139,12 @@ function toast(msg, err) { if (err && S.previewBlockedAt && Date.now() - S.previ
 /* ---- boot ---- */
 async function boot() {
   const url = new URL(location.href), fromUrl = url.searchParams.get("c");
-  if (fromUrl) { url.searchParams.delete("c"); history.replaceState(null, "", url.pathname + url.search + url.hash); }
+  // phones keep ?c= in the address, so "Add to Home Screen" saves an icon that opens straight in (a home-screen app has its own storage on iPhone)
+  const phone = matchMedia("(pointer: coarse)").matches;
+  if (fromUrl && !phone) { url.searchParams.delete("c"); history.replaceState(null, "", url.pathname + url.search + url.hash); }
   let code = fromUrl; if (!code) { try { code = localStorage.getItem("s2s_dash_code"); } catch (e) {} }
   if (!code) return renderLogin();
+  if (phone && !fromUrl) { url.searchParams.set("c", code); history.replaceState(null, "", url.pathname + url.search + url.hash); }
   signIn(code);
 }
 async function signIn(code) {
@@ -1235,7 +1245,7 @@ function render() {
     <nav class="tabs" role="tablist">${tabs.map(([k, l]) => `<button class="tab" role="tab" data-tab="${k}" aria-selected="${S.tab === k || (S.tab === "manage" && k === "admin")}">${({ "Marketing Stats": "Marketing", "Business Log": "Log", "My business": "Business" })[l] ? `<span class="t-long">${l}</span><span class="t-short">${({ "Marketing Stats": "Marketing", "Business Log": "Log", "My business": "Business" })[l]}</span>` : l}</button>`).join("")}</nav></div></header>
   ${S.coachPreview ? `<div class="wrap"><div class="preview-banner"><b>Coach preview.</b> This is what ${esc(displayName(c))} sees, input boxes and all. Nothing you type here is saved.</div></div>` : ""}<main class="wrap" id="main"></main>`;
   app.querySelectorAll(".tab").forEach(b => b.addEventListener("click", () => { S.tab = b.dataset.tab; render(); scrollTo(0, 0); }));
-  document.getElementById("logout")?.addEventListener("click", () => { try { localStorage.removeItem("s2s_dash_code"); } catch (e) {} Object.assign(S, { code: null, me: null, admin: null, viewing: null }); renderLogin(); });
+  document.getElementById("logout")?.addEventListener("click", () => { try { localStorage.removeItem("s2s_dash_code"); } catch (e) {} history.replaceState(null, "", location.pathname); Object.assign(S, { code: null, me: null, admin: null, viewing: null }); renderLogin(); });
   document.getElementById("coach-preview")?.addEventListener("click", () => { S.coachPreview = !S.coachPreview; render(); });
   document.getElementById("back")?.addEventListener("click", () => { S.coachPreview = false; S.viewing = null; S.tab = "admin"; render(); scrollTo(0, 0); });
   const main = document.getElementById("main");
