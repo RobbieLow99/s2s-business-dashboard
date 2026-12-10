@@ -1538,7 +1538,8 @@ function cancelsCard(M, P) {
   if (!M.sy || !M.info.recent_cancels) return null;
   // same window as the Cancellations box: rolling for 7 and 4 weeks, whole months from 3 months up
   const months = { "13w": 3, "26w": 6, "52w": 12 }[S.period], now = new Date(), from = months ? iso(new Date(now.getFullYear(), now.getMonth() - months + 1, 1)) : iso(addDays(now, -((S.period === "7d" ? 7 : 28) - 1)));
-  const all = M.info.recent_cancels.filter(x => iso(new Date(x.at)) >= from), list = all.slice(0, 5), period = cap(P.label);
+  const me = String(coachInView()?.name || "").trim().toLowerCase(); // the coach testing their own payment links isn't a lost member (Marc 10 Dec)
+  const all = M.info.recent_cancels.filter(x => iso(new Date(x.at)) >= from && !(me && String(x.name || "").trim().toLowerCase() === me)), list = all.slice(0, 5), period = cap(P.label);
   const when = s => new Date(s).toLocaleDateString("en-GB", { day: "numeric", month: "short" }), stay = m => m < 1 ? "under a month" : Math.round(m) === 1 ? "1 month" : Math.round(m) + " months";
   return el("section", "card section growth-card cancels-card", `<div class="section-head"><div><h3>Recent cancellations</h3><p class="tiny">${period}${list.length ? ". Worth a win-back message." : ""}</p></div></div>${list.length ? `<div class="table-wrap"><table><thead><tr><th>Member</th><th>Left</th><th>Stayed</th><th>Fee</th></tr></thead><tbody>${list.map(x => `<tr><td>${esc(x.name || "Name not in CRM")}</td><td>${when(x.at)}</td><td>${stay(n(x.months))}</td><td class="c-bad">−${fmt(x.fee, "gbp0")}/mo</td></tr>`).join("")}</tbody></table></div>${all.length > list.length ? `<p class="tiny">Showing the latest ${list.length} of ${all.length}.</p>` : ""}` : `<p class="muted small">Nobody's cancelled in the ${esc(P.label)}.</p>`}`);
 }
