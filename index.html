@@ -1149,8 +1149,36 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 function toast(msg, err) { if (err && S.previewBlockedAt && Date.now() - S.previewBlockedAt < 1500) return; const t = document.createElement("div"); t.className = "toast" + (err ? " err" : ""); t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), err ? 4500 : 2600); }
 
 /* ---- boot ---- */
+const APP_MSG = { installed: "Business Dashboard app installed. Coaches now have it in their CRM menu.", nokeys: "Save the app keys in Coaches & links first, then install again.", location: "That installed it on one sub-account only. Install it from the agency view instead.", error: "The app install didn't finish. Try installing again." };
+// opened from the Business Dashboard item inside a coach's CRM: GoHighLevel tells us who's logged in, no key needed
+function crmUser() {
+  return new Promise(res => {
+    const done = v => { clearTimeout(t); removeEventListener("message", on); res(v); };
+    const on = ev => { if (ev.data && ev.data.message === "REQUEST_USER_DATA_RESPONSE" && ev.data.payload) done(ev.data.payload); };
+    const t = setTimeout(() => done(null), 8000);
+    addEventListener("message", on);
+    try { window.parent.postMessage({ message: "REQUEST_USER_DATA" }, "*"); } catch (e) { done(null); }
+  });
+}
+async function crmSignIn(fallback) {
+  app.innerHTML = '<div class="login"><p class="muted">Opening your dashboard…</p></div>';
+  const payload = await crmUser();
+  if (!payload) return fallback ? signIn(fallback) : renderLogin();
+  let r = {};
+  try {
+    const res = await fetch(SUPABASE_URL + "/functions/v1/s2s-app/sso", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ payload }) });
+    r = await res.json().catch(() => ({}));
+  } catch (e) { return renderLogin("Couldn't reach the dashboard. Check your connection and refresh."); }
+  if (r.ok && r.code) return signIn(r.code);
+  if (r.error === "reserved" && fallback) return signIn(fallback);
+  return renderLogin(r.message || "Couldn't open your dashboard. Refresh and try again.");
+}
 async function boot() {
   const url = new URL(location.href), fromUrl = url.searchParams.get("c");
+  const appMsg = APP_MSG[url.searchParams.get("app")];
+  if (appMsg) { url.searchParams.delete("app"); history.replaceState(null, "", url.pathname + url.search + url.hash); setTimeout(() => toast(appMsg, !/installed\./.test(appMsg)), 1200); }
+  let inCrm = url.searchParams.get("in") === "crm"; try { inCrm = inCrm || window.self !== window.top; } catch (e) { inCrm = true; }
+  if (inCrm && !fromUrl) { let saved = null; try { saved = localStorage.getItem("s2s_dash_code"); } catch (e) {} return crmSignIn(saved); }
   // phones keep ?c= in the address, so "Add to Home Screen" saves an icon that opens straight in (a home-screen app has its own storage on iPhone)
   const phone = matchMedia("(pointer: coarse)").matches;
   if (fromUrl && !phone) { url.searchParams.delete("c"); history.replaceState(null, "", url.pathname + url.search + url.hash); }
@@ -3628,6 +3656,16 @@ function viewManage(main) {
       if (ghl) await rpc("kpi_admin_set_secret", { p_code: S.code, p_key: "ghl_agency_token", p_value: ghl });
       await loadAdmin(); render(); toast("Saved");
     } catch (e) { toast("Didn't save. Try again.", true); }
+  });
+  const appCard = el("section", "section", `<div class="section-head"><div><span class="eyebrow">Inside every coach's CRM</span><h2>Business Dashboard app</h2><p class="lead-sub">${cn.app_installed ? "Installed. Coaches open their dashboard from the Business Dashboard item in their CRM menu." : cn.app_keys ? "Keys saved. Next: install the app on all sub-accounts from the developer site." : "Paste the 3 values from the developer site › Business Dashboard › Secrets."}</p></div></div>
+    <form class="card" id="app-form">${row("c-app-id", "Client ID", cn.app_keys, "Secrets › Client keys › Client ID")}${row("c-app-secret", "Client secret", cn.app_keys, "Secrets › Client keys › Client secret")}${row("c-app-shared", "Shared secret", cn.app_keys, "Secrets › Shared secret")}<div class="form-group"><div class="form-actions"><button class="btn" type="submit">Save app keys</button></div></div></form>`);
+  main.appendChild(appCard);
+  appCard.querySelector("#app-form").addEventListener("submit", async ev => {
+    ev.preventDefault();
+    const vals = [["app_client_id", "#c-app-id"], ["app_client_secret", "#c-app-secret"], ["app_shared_secret", "#c-app-shared"]].map(([k, id]) => [k, appCard.querySelector(id).value.trim()]).filter(([, v]) => v);
+    if (!vals.length) { toast("Nothing to save."); return; }
+    try { for (const [k, v] of vals) await rpc("kpi_admin_set_secret", { p_code: S.code, p_key: k, p_value: v }); await loadAdmin(); render(); toast("Saved"); }
+    catch (e) { toast("Didn't save. Try again.", true); }
   });
   const add = el("section", "section", `<div class="section-head"><div><span class="eyebrow">New coach</span><h2>Add a coach</h2></div></div>
   <form class="card" id="add-form"><div class="form-group"><div class="grid-form">
