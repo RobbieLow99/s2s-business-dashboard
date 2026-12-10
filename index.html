@@ -448,18 +448,30 @@ details.more[open] > summary { margin-bottom: 14px; }
 .empty { text-align: center; padding: 36px 18px; display: grid; gap: 10px; justify-items: center; }
 .login { min-height: 80vh; display: grid; place-items: center; }
 .login .card { max-width: 420px; width: 100%; display: grid; gap: 16px; padding: 28px; }
-.login.connect .card { max-width: 560px; }
-.connect-cta { border-top: 1px solid var(--line, rgba(255,255,255,.1)); padding-top: 14px; display: grid; gap: 6px; }
-.connect-step { display: grid; grid-template-columns: 26px 1fr; gap: 10px; align-items: start; }
-.connect-step > div { display: grid; gap: 10px; }
+.login.connect .card { max-width: 540px; gap: 18px; grid-template-columns: minmax(0, 1fr); }
+.login.connect .card > * { min-width: 0; }
+.cn-head { display: grid; gap: 6px; justify-items: center; text-align: center; }
+.cn-head .brand-kicker { margin-top: 4px; }
+.cn-how { border: 1px solid rgba(164,123,255,.25); border-radius: 12px; padding: 12px 14px; background: rgba(140,82,255,.06); }
+.cn-how summary { display: grid; grid-template-columns: 26px 1fr; column-gap: 10px; align-items: center; cursor: pointer; list-style: none; }
+.cn-how summary::-webkit-details-marker { display: none; }
+.cn-how summary small { grid-column: 2; color: var(--muted, #8A97A8); font-size: 12px; }
+.cn-how ol { margin: 12px 0 6px; padding-left: 52px; display: block; }
+.cn-how ol > li { margin-bottom: 6px; }
+.cn-how .scope-list { padding-left: 14px; columns: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 18px; row-gap: 2px; }
+.cn-how .scope-list li { overflow-wrap: anywhere; }
+@media (max-width: 520px) { .cn-how .scope-list { grid-template-columns: minmax(0, 1fr); } }
+.cn-paste { display: grid; grid-template-columns: 26px 1fr; gap: 10px; align-items: start; }
+.cn-paste > div { display: grid; gap: 12px; }
+.cn-go { width: 100%; }
+.cn-foot { text-align: center; }
+.cn-code { text-align: center; }
+.cn-code summary { cursor: pointer; color: var(--muted, #8A97A8); }
+.cn-code-row { display: flex; gap: 8px; margin-top: 8px; }
+.cn-code-row input { flex: 1; }
 .cs-n { width: 24px; height: 24px; border-radius: 50%; background: #8C52FF; color: #fff; font-weight: 800; font-size: 12px; display: grid; place-items: center; }
-.connect-step ol { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
 .scope-list { margin: 6px 0 0; padding-left: 16px; columns: 2; column-gap: 18px; }
 .scope-list li { break-inside: avoid; }
-.cn-flow { border: 0; padding: 0; margin: 0; display: grid; gap: 6px; }
-.cn-flow legend { font-weight: 600; margin-bottom: 4px; padding: 0; }
-.cn-flow label { display: flex !important; grid-template-columns: none; justify-content: flex-start; gap: 10px; align-items: center; font-weight: 400; text-align: left; }
-.cn-flow input[type=radio] { width: 18px; height: 18px; min-height: 0; margin: 0; padding: 0; flex: none; accent-color: #8C52FF; }
 .cn-err { color: var(--bad); }
 @media (max-width: 520px) { .scope-list { columns: 1; } }
 .msg { display: grid; gap: 10px; }
@@ -1122,7 +1134,7 @@ async function signIn(code) {
     try { S.bench = await rpc("kpi_benchmarks", { p_code: code }); } catch (e) { S.bench = null; }
   } catch (e) {
     if (/invalid_code/.test(e.message)) { try { localStorage.removeItem("s2s_dash_code"); } catch (er) {} }
-    return renderLogin(/invalid_code/.test(e.message) ? "That link isn't recognised. Lost your link? Tap Connect my dashboard below and you'll get it back." : "Couldn't reach the dashboard. Check your connection and try again.");
+    return renderLogin(/invalid_code/.test(e.message) ? "That link isn't recognised. Paste your key below and you'll get your dashboard back." : "Couldn't reach the dashboard. Check your connection and try again.");
   }
   render(); // outside the try: a drawing bug shows in the console instead of logging people out
 }
@@ -1135,52 +1147,47 @@ function brandMark(c) {
 function logo() {
   return `<svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#7038E6"/><stop offset="1" stop-color="#A47BFF"/></linearGradient></defs><path d="M16 3 L29 27 H3 Z" fill="none" stroke="url(#lg)" stroke-width="2.2" stroke-linejoin="round"/><path d="M8.2 21.5 H23.8 M10.8 16.8 H21.2 M13.4 12.1 H18.6" stroke="url(#lg)" stroke-width="2" stroke-linecap="round"/></svg>`;
 }
-function renderLogin(err) {
-  app.innerHTML = `<div class="wrap login"><form class="card" id="login-form">${logo()}
-    <div style="display:grid;gap:6px"><h2>Business Dashboard</h2><p class="muted small">Open your private dashboard link, or paste your access code below.</p></div>
-    <label for="code-input">Access code<input id="code-input" autocomplete="off" spellcheck="false" placeholder="32-character code"></label>
-    ${err ? `<p class="small" style="color:var(--bad)">${esc(err)}</p>` : ""}
-    <button class="btn" type="submit">Open my dashboard</button>
-    <div class="connect-cta"><b>New here, or lost your link?</b><p class="small muted">Connect your CRM in 5 minutes and get your private link straight away.</p><button class="btn-ghost" type="button" id="go-connect">Connect my dashboard</button></div></form></div>`;
-  document.getElementById("login-form").addEventListener("submit", e => { e.preventDefault(); const v = document.getElementById("code-input").value.trim().replace(/^.*[?&]c=/, ""); if (v) signIn(v); });
-  document.getElementById("go-connect").addEventListener("click", () => { renderConnect(); scrollTo(0, 0); });
-}
-/* Coaches connect themselves (Robbie 10 Dec): read-only key + CRM web address -> coach-connect checks it and returns their code */
-const CONNECT_SCOPES = ["View Locations", "View Opportunities", "View Calendars", "View Calendar Events", "payments/subscriptions.readonly", "View Payment Transactions", "View Conversations", "View Conversation Messages", "View Contacts"];
-function renderConnect(err, keep) {
+function renderLogin(err, keep) {
   const k = keep || {};
-  app.innerHTML = `<div class="wrap login connect"><form class="card" id="connect-form" novalidate>${logo()}
-    <div style="display:grid;gap:6px"><h2>Connect your dashboard</h2><p class="muted small">Your CRM fills your dashboard in by itself. This gives it read-only access: it can see your numbers but never change or send anything.</p></div>
-    <div class="connect-step"><span class="cs-n">1</span><div><b>Make a read-only key in your CRM</b>
-      <ol class="small"><li>On a computer, open your CRM and click <b>Settings</b> › <b>Private Integrations</b> › <b>Create new integration</b>.</li>
-      <li>Name it <b>S2S Business Dashboard</b>. Click <b>Next</b>.</li>
-      <li>Under Scopes, tick these 9. Type each one in the box to find it:<ul class="scope-list">${CONNECT_SCOPES.map(x => `<li>${esc(x)}</li>`).join("")}</ul></li>
-      <li>Click <b>Create</b>, then <b>Copy</b> next to the key. Paste it below <b>straight away</b>: your CRM only shows it once.</li></ol></div></div>
-    <div class="connect-step"><span class="cs-n">2</span><div><b>Fill these in</b>
-      <label for="cn-name">Your name<input id="cn-name" autocomplete="name" value="${esc(k.name || "")}" placeholder="e.g. Alfie Stone"></label>
-      <label for="cn-url">Your CRM's web address <small>Click the address bar while you're in your CRM, copy, paste. It has /location/ in it.</small><input id="cn-url" autocomplete="off" spellcheck="false" value="${esc(k.url || "")}" placeholder="https://app.gohighlevel.com/v2/location/…"></label>
-      <label for="cn-key">Your key <small>Starts with pit-</small><input id="cn-key" type="password" autocomplete="off" spellcheck="false" value="${esc(k.key || "")}" placeholder="pit-…"></label>
-      <fieldset class="cn-flow"><legend>How do parents book with you?</legend>
-        <label><input type="radio" name="cn-flow" value="call" ${k.flow !== "nocall" ? "checked" : ""}> A discovery call first, then a trial</label>
-        <label><input type="radio" name="cn-flow" value="nocall" ${k.flow === "nocall" ? "checked" : ""}> Straight into a trial, no call</label></fieldset></div></div>
+  app.innerHTML = `<div class="wrap login connect"><form class="card" id="connect-form" novalidate>
+    <div class="cn-head">${logo()}<span class="brand-kicker">Systems to Scale</span><h2>Your Business Dashboard</h2><p class="muted small">Connect your CRM once. Your numbers fill themselves in every night.</p></div>
+    <details class="cn-how" ${k.key ? "" : "open"}><summary><span class="cs-n">1</span><b>Make a read-only key in your CRM</b><small>2 minutes, on a computer</small></summary>
+      <ol class="small"><li>In your CRM: <b>Settings</b> › <b>Private Integrations</b> › <b>Create new integration</b>.</li>
+      <li>Name it <b>S2S Business Dashboard</b>, click <b>Next</b>.</li>
+      <li>Tick these 9 scopes (type each one in the box to find it):<ul class="scope-list">${CONNECT_SCOPES.map(x => `<li>${esc(x)}</li>`).join("")}</ul></li>
+      <li>Click <b>Create</b>, then <b>Copy</b>. It's only shown once.</li></ol>
+      <p class="tiny muted">Read-only: the dashboard can see your numbers but can't change or send anything.</p></details>
+    <div class="cn-paste"><span class="cs-n">2</span><div>
+      <label for="cn-key"><b>Paste your key</b><input id="cn-key" type="password" autocomplete="off" spellcheck="false" value="${esc(k.key || "")}" placeholder="pit-…"></label>
+      ${k.needUrl ? `<label for="cn-url"><b>Your CRM's web address</b> <small>Click the address bar while you're in your CRM, copy, paste.</small><input id="cn-url" autocomplete="off" spellcheck="false" value="${esc(k.url || "")}" placeholder="https://app.gohighlevel.com/v2/location/…"></label>` : ""}
+    </div></div>
     ${err ? `<p class="small cn-err">${esc(err)}</p>` : ""}
-    <button class="btn" type="submit" id="cn-go">Connect my dashboard</button>
-    <button class="btn-ghost" type="button" id="cn-back">Back</button></form></div>`;
-  document.getElementById("cn-back").addEventListener("click", () => renderLogin());
+    <button class="btn cn-go" type="submit" id="cn-go">Open my dashboard</button>
+    <p class="tiny muted cn-foot">Already connected on this device? Your dashboard opens by itself. Lost your link? Paste your key again and you'll get the same dashboard back.</p>
+    <details class="cn-code"><summary class="tiny">Have an access code?</summary>
+      <div class="cn-code-row"><input id="code-input" autocomplete="off" spellcheck="false" placeholder="32-character code"><button class="btn-ghost" type="button" id="code-go">Open</button></div></details>
+  </form></div>`;
+  const codeGo = () => { const v = document.getElementById("code-input").value.trim().replace(/^.*[?&]c=/, ""); if (v) signIn(v); };
+  document.getElementById("code-go").addEventListener("click", codeGo);
+  document.getElementById("code-input").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); codeGo(); } });
   document.getElementById("connect-form").addEventListener("submit", async e => {
     e.preventDefault();
-    const v = { name: document.getElementById("cn-name").value.trim(), url: document.getElementById("cn-url").value.trim(), key: document.getElementById("cn-key").value.trim(), flow: (document.querySelector('input[name="cn-flow"]:checked') || {}).value };
-    if (!v.name || !v.url || !v.key) return renderConnect("Fill in all three boxes.", v);
-    const btn = document.getElementById("cn-go"); btn.disabled = true; btn.textContent = "Checking your CRM… (about 10 seconds)";
+    const v = { key: document.getElementById("cn-key").value.trim(), url: (document.getElementById("cn-url") || {}).value?.trim() || "", needUrl: !!document.getElementById("cn-url") };
+    if (!v.key) return renderLogin("Paste your key first. It starts with pit-", v);
+    if (v.needUrl && !v.url) return renderLogin("Paste your CRM's web address too.", v);
+    const btn = document.getElementById("cn-go"); btn.disabled = true; btn.textContent = "Checking your CRM… about 10 seconds";
     let r;
     try {
-      const res = await fetch(SUPABASE_URL + "/functions/v1/coach-connect", { method: "POST", headers: { "Content-Type": "application/json", apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY }, body: JSON.stringify(v) });
+      const res = await fetch(SUPABASE_URL + "/functions/v1/coach-connect", { method: "POST", headers: { "Content-Type": "application/json", apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY }, body: JSON.stringify({ key: v.key, url: v.url }) });
       r = await res.json().catch(() => ({}));
-    } catch (er) { return renderConnect("Couldn't reach the dashboard. Check your connection and try again.", v); }
-    if (!r || !r.ok) return renderConnect((r && r.message) || "Something went wrong. Try again, or message Robbie on Circle.", v);
+    } catch (er) { return renderLogin("Couldn't reach the dashboard. Check your connection and try again.", v); }
+    if (!r || !r.ok) return renderLogin((r && r.message) || "Something went wrong. Try again, or message Robbie on Circle.", { ...v, needUrl: v.needUrl || !!(r && r.need_url) });
     renderConnected(r);
   });
 }
+const renderConnect = renderLogin; // one screen now: paste your key
+/* Coaches connect themselves (Robbie 10 Dec): read-only key (+ CRM web address only if the agency key isn't saved) -> coach-connect returns their code */
+const CONNECT_SCOPES = ["View Locations", "View Opportunities", "View Calendars", "View Calendar Events", "payments/subscriptions.readonly", "View Payment Transactions", "View Conversations", "View Conversation Messages", "View Contacts"];
 function renderConnected(r) {
   const link = location.origin + location.pathname + "?c=" + r.code;
   try { localStorage.setItem("s2s_dash_code", r.code); } catch (e) {}
@@ -1399,7 +1406,7 @@ function viewDash(main) {
     card("Monthly recurring revenue", fmt(sy ? M.mrr : mrrStale ? lastRev.revenue : M.nowM?.revenue, "gbp0"), mrrD === null ? "" : `${gbpCh(mrrD)} net ${mrrIn}`, mrrD === null ? "" : toneOf(mrrD), mrrStale ? `From ${monthShort(lastRev.month)}` : ""),
     card("Paying members", fmt(memStale ? lastMem.members : M.members, "int"), `${P.members > 0 ? "+" : ""}${P.members} net ${inP}`, toneOf(P.members), memStale ? `At the end of ${monthShort(lastMem.month)}` : ""),
     PC && PC.now ? card("Monthly churn", PC.now.churn.toFixed(1) + "%", churnVs(PC), churnTone(PC.now.churn, PC.now.start), "")
-      : card("Monthly churn", "—", "", "", ""),
+      : card("Monthly churn", "—", PC && PC.early ? "Too early: members still moving into your CRM" : "", "", ""),
   ].join("");
   const vSec = main.appendChild(el("section", `verdict ${V.cls}`, `<div class="v-main">
     <div class="v-figs">${row}</div>
@@ -1481,6 +1488,8 @@ function periodChurn(M, P) {
     return { now: pool(idx - N + 1, idx), before: idx - N >= 1 ? pool(idx - 2 * N + 1, idx - N) : null, label: P.label, prevLabel: `the ${N} months before` };
   }
   const days = P.weeks * 7, scale = 30.44 / days, start = M.members - P.members, pNet = n(P.prev.new_clients) - n(P.prev.cancellations), pStart = start - pNet;
+  // fewer than half today's members at the start = members still being moved into the CRM (Marc 10 Dec: 54% from ~6 members): too early to judge
+  if (start < M.members * 0.5) return { now: null, before: null, early: true, label: P.label };
   return { now: start > 0 ? { churn: P.left / start * 100 * scale, left: P.left, start } : null, before: pStart > 0 && P.prev.cancellations !== undefined ? { churn: n(P.prev.cancellations) / pStart * 100 * scale, left: n(P.prev.cancellations) } : null, label: P.label, prevLabel: days === 7 ? "the 7 days before" : "the 4 weeks before" };
 }
 const SMALL_CHURN = 30; // under 30 members at the start, one cancellation swings the % too much to colour it
@@ -3536,16 +3545,18 @@ function viewManage(main) {
   backC.querySelector("#to-coaches").addEventListener("click", () => { S.tab = "admin"; render(); scrollTo(0, 0); });
   const cn = S.connections || {}, row = (id, label, on, hint) => `<div class="form-group"><label for="${id}">${label} <small>${on ? "Connected. Paste a new one to replace it." : hint}</small><input id="${id}" type="password" autocomplete="off" spellcheck="false" placeholder="${on ? "Saved" : "Paste here"}"></label></div>`;
   const conn = el("section", "section", `<div class="section-head"><div><span class="eyebrow">Your business</span><h2>S2S connections</h2><p class="lead-sub">Read-only keys for your Systems to Scale tab. Once saved they can't be viewed again.</p></div></div>
-    <form class="card" id="conn-form">${row("c-stripe", "Stripe restricted key", cn.stripe, "Starts with rk_live_")}${row("c-meta", "Meta system user token", cn.meta, "From Business Settings, ads_read only")}<div class="form-group"><div class="form-actions"><button class="btn" type="submit">Save keys</button></div></div></form>`);
+    <form class="card" id="conn-form">${row("c-stripe", "Stripe restricted key", cn.stripe, "Starts with rk_live_")}${row("c-meta", "Meta system user token", cn.meta, "From Business Settings, ads_read only")}${row("c-ghl", "GHL agency key (lets coaches connect with just their key)", cn.ghl_agency, "Agency Settings › Private Integrations, View Locations only. Starts with pit-")}<div class="form-group"><div class="form-actions"><button class="btn" type="submit">Save keys</button></div></div></form>`);
   main.appendChild(conn);
   conn.querySelector("#conn-form").addEventListener("submit", async ev => {
     ev.preventDefault();
-    const stripe = conn.querySelector("#c-stripe").value.trim(), meta = conn.querySelector("#c-meta").value.trim();
+    const stripe = conn.querySelector("#c-stripe").value.trim(), meta = conn.querySelector("#c-meta").value.trim(), ghl = conn.querySelector("#c-ghl").value.trim();
+    if (ghl && !/^pit-/.test(ghl)) { toast("That isn't a GHL key. It should start with pit-.", true); return; }
     if (stripe && !/^rk_live_/.test(stripe)) { toast("That isn't a restricted live key. It should start with rk_live_.", true); return; }
-    if (!stripe && !meta) { toast("Nothing to save."); return; }
+    if (!stripe && !meta && !ghl) { toast("Nothing to save."); return; }
     try {
       if (stripe) await rpc("kpi_admin_set_secret", { p_code: S.code, p_key: "stripe_key", p_value: stripe });
       if (meta) await rpc("kpi_admin_set_secret", { p_code: S.code, p_key: "meta_token", p_value: meta });
+      if (ghl) await rpc("kpi_admin_set_secret", { p_code: S.code, p_key: "ghl_agency_token", p_value: ghl });
       await loadAdmin(); render(); toast("Saved");
     } catch (e) { toast("Didn't save. Try again.", true); }
   });
