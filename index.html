@@ -1567,7 +1567,7 @@ const churnVs = C => !C || !C.now || !C.before ? "" : `${C.now.churn <= C.before
 function retentionRow(M, PC) {
   const { RT, sy } = M; if (!sy || !PC || !PC.now) return null;
   const ch = PC.now.churn, stay = ch > 0 ? 100 / ch : null, fee = n(RT.fee);
-  return el("div", "ret-wrap", `<section class="since ret-strip" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div><b>${stay === null ? "—" : stay.toFixed(1) + " months"}</b><span>Average stay</span><small>${stay === null ? "No cancellations in this period" : `At ${ch.toFixed(1)}% monthly churn`}</small></div><div><b>${stay === null ? "—" : fmt(fee * stay, "gbp0")}</b><span>Lifetime value (revenue)</span><small>What a member pays you in total</small></div></section>`);
+  return el("div", "ret-wrap", `<section class="since ret-strip" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div><b>${stay === null ? "—" : stay.toFixed(1) + " months"}</b><span>Stay at this churn</span><small>${stay === null ? "No cancellations in this period" : `If ${ch.toFixed(1)}% a month keep leaving`}</small></div><div><b>${stay === null ? "—" : fmt(fee * stay, "gbp0")}</b><span>Lifetime value at this churn</span><small>What a member would pay you in total. Your real average is in Settings</small></div></section>`);
 }
 function targetLine(M) {
   const p = el("p", "tiny target-line"); // only shown with no target: once set, the progress bar at the top carries the detail
