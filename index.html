@@ -754,7 +754,7 @@ html, body, *, *::before, *::after, svg text { font-family: var(--font) !importa
 .st-h { font-size: 15px; margin: 6px 0 8px; } .st-yes { color: #7BE3B9; font-weight: 700; } .st-no { color: var(--fg-2); }
 .st-g-t { color: #7BE3B9; font-weight: 700; } .st-a-t { color: #F5C26B; font-weight: 700; } .st-r-t { color: #FF9AA8; font-weight: 700; }
 @media (max-width: 600px) { .since.setter-strip { grid-template-columns: repeat(2, 1fr); } .setter-strip > div:first-child { grid-column: 1 / -1; } .setter-table th:nth-child(4), .setter-table td:nth-child(4) { display: none; } .setter-table th:nth-child(n+2), .setter-table td:nth-child(n+2) { display: table-cell; } .setter-table td, .setter-table th { padding: 8px 5px; font-size: 12px; } .setter-table th:nth-child(4), .setter-table td:nth-child(4) { display: none; } }
-.ch-switches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; } .ch-sw { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: 12px; background: rgba(255,255,255,.03); border: 1px solid var(--line, rgba(255,255,255,.1)); cursor: pointer; } .ch-sw span { display: flex; flex-direction: column; gap: 2px; } .ch-sw b { font-size: 14px; color: var(--fg); } .ch-sw small { font-size: 11px; color: var(--fg-2); } .ch-sw input { position: absolute; opacity: 0; pointer-events: none; } .ch-sw i { flex: none; position: relative; width: 44px; height: 26px; border-radius: 13px; background: rgba(255,255,255,.15); transition: background .15s; } .ch-sw i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform .15s; } .ch-sw input:checked + i { background: var(--accent); } .ch-sw input:checked + i::after { transform: translateX(18px); } .ch-sw input:focus-visible + i { outline: 2px solid var(--accent); outline-offset: 2px; } .ch-sw.locked { cursor: default; opacity: .75; }
+.ch-switches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; } .ch-sw { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: 12px; background: rgba(255,255,255,.03); border: 1px solid var(--line, rgba(255,255,255,.1)); cursor: pointer; } .ch-sw span { display: flex; flex-direction: column; gap: 2px; } .ch-sw b { font-size: 14px; color: var(--fg); } .ch-sw small { font-size: 11px; color: var(--fg-2); } .ch-sw input { position: absolute; opacity: 0; pointer-events: none; width: 0; height: 0; margin: 0; } .ch-sw i { flex: none; position: relative; width: 44px; height: 26px; border-radius: 13px; background: rgba(255,255,255,.15); transition: background .15s; } .ch-sw i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform .15s; } .ch-sw input:checked + i { background: var(--accent); } .ch-sw input:checked + i::after { transform: translateX(18px); } .ch-sw input:focus-visible + i { outline: 2px solid var(--accent); outline-offset: 2px; } .ch-sw.locked { cursor: default; opacity: .75; }
 @media (max-width: 700px) { .ch-switches { grid-template-columns: 1fr; } }
 
 /* 3 Dec: phone pass (Robbie: "clunky, text cropped") */
@@ -855,12 +855,13 @@ const div = (a, b) => (b > 0 ? a / b : null);
 const pct = (a, b) => { const v = div(a, b); return v === null ? null : v * 100; };
 function fmt(v, f) {
   if (v === null || v === undefined || !isFinite(v)) return "—";
-  if (f === "gbp") return "£" + (Math.abs(v) >= 100 ? Math.round(v).toLocaleString("en-GB") : v.toFixed(2));
-  if (f === "gbp0") return (v < 0 ? "−£" : "£") + Math.abs(Math.round(v)).toLocaleString("en-GB");
-  if (f === "pct") return Math.round(v) + "%";
-  if (f === "k") return Math.abs(v) >= 1e6 ? +(v / 1e6).toFixed(1) + "M" : Math.abs(v) >= 1e4 ? Math.round(v / 1e3) + "K" : Math.abs(v) >= 1e3 ? +(v / 1e3).toFixed(1) + "K" : Math.round(v).toLocaleString("en-GB"); // 96K, 1.2M
+  const sg = x => (x < 0 ? "−" : ""), r0 = x => { const r = Math.round(x); return r === 0 ? 0 : r; }; // proper minus sign, never "-0"
+  if (f === "gbp") { const a = Math.abs(v); return (a >= 100 ? sg(r0(v)) : (+a.toFixed(2) ? sg(v) : "")) + "£" + (a >= 100 ? Math.round(a).toLocaleString("en-GB") : a.toFixed(2)); }
+  if (f === "gbp0") return sg(r0(v)) + "£" + Math.abs(Math.round(v)).toLocaleString("en-GB");
+  if (f === "pct") return sg(r0(v)) + Math.abs(r0(v)) + "%";
+  if (f === "k") { const a = Math.abs(v); return sg(r0(v)) + (a >= 1e6 ? +(a / 1e6).toFixed(1) + "M" : a >= 1e4 ? Math.round(a / 1e3) + "K" : a >= 1e3 ? +(a / 1e3).toFixed(1) + "K" : Math.round(a).toLocaleString("en-GB")); } // 96K, 1.2M
   if (f === "x") return v.toFixed(1) + "x";
-  return Math.round(v).toLocaleString("en-GB");
+  return sg(r0(v)) + Math.abs(r0(v)).toLocaleString("en-GB");
 }
 const iso = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
 const parseISO = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
@@ -1130,9 +1131,15 @@ async function rpc(fn, args) {
   if (S.coachPreview && /^kpi_(save|delete)/.test(fn)) { S.previewBlockedAt = Date.now(); toast("Preview only. Nothing was saved."); const e = new Error("Preview only"); e.preview = true; throw e; }
   const r = await fetch(SUPABASE_URL + "/rest/v1/rpc/" + fn, { method: "POST", keepalive: true, headers: { "Content-Type": "application/json", apikey: SUPABASE_KEY }, body: JSON.stringify(args) });
   const txt = await r.text(); let body = null; try { body = txt ? JSON.parse(txt) : null; } catch (e) { body = txt; }
-  if (!r.ok) { const e = new Error((body && body.message) || "Request failed"); e.status = r.status; throw e; }
+  if (!r.ok) {
+    const e = new Error((body && body.message) || "Request failed"); e.status = r.status;
+    if (e.message === "bad_number") { toast("That isn't a number. Type digits only, like 250.", true); S.previewBlockedAt = Date.now(); } // and the caller's "check your connection" toast is skipped
+    throw e;
+  }
   return body;
 }
+// a number box holding letters reads as empty: stop it saving a blank over a real number (stress test 10 Dec)
+document.addEventListener("change", e => { const t = e.target; if (t && t.type === "number" && t.validity && t.validity.badInput) { e.stopImmediatePropagation(); toast("That isn't a number. Type digits only, like 250.", true); } }, true);
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") { const a = document.activeElement; if (a && a.matches && a.matches("input, select, textarea")) a.blur(); } }); // phone locked or app closed mid-box: blur fires the save
 function toast(msg, err) { if (err && S.previewBlockedAt && Date.now() - S.previewBlockedAt < 1500) return; const t = document.createElement("div"); t.className = "toast" + (err ? " err" : ""); t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), err ? 4500 : 2600); }
 
@@ -1656,9 +1663,9 @@ function detailWeeks(box, M, last12) {
   const cols = [["Leads", "leads"], ...(flows.has("nocall") ? [["Held", "trials_held"]] : []), ...(flows.has("call") ? [["Calls booked", "calls_booked"], ["Calls attended", "calls_attended"]] : []), ["Trials booked", "trials_booked"], ["Trials attended", "trials_attended"], ["Joined", "new_clients"], ["Left", "cancellations"]];
   const best = {}; for (const x of cols) best[x[1]] = Math.max(...wk8.map(({ wk, w }) => w && applies(x[1], wk) ? n(w[x[1]]) : 0));
   const tot = {}; for (const x of cols) tot[x[1]] = wk8.reduce((a, { wk, w }) => a + (w && applies(x[1], wk) ? n(w[x[1]]) : 0), 0);
-  box.innerHTML = `<p class="tiny" style="margin-bottom:8px">Monday to Sunday. Green = your best week.${flows.size > 1 ? " A dash means that number doesn't apply to the flow you ran that week." : ""}</p>
+  box.innerHTML = `<p class="tiny" style="margin-bottom:8px">Monday to Sunday. Green = your best week. Lead → client shows — in a week where more joined than enquired (they came from earlier leads).${flows.size > 1 ? " A dash means that number doesn't apply to the flow you ran that week." : ""}</p>
   <div class="table-wrap"><table><thead><tr><th>Week</th>${cols.map(x => `<th>${x[0]}</th>`).join("")}<th>Lead → client</th></tr></thead><tbody>
-  ${shown.map(({ wk, w }) => `<tr><td>${weekLabel(wk)}</td>${cols.map(x => { const v = w && applies(x[1], wk) ? n(w[x[1]]) : null; const hi = v && v === best[x[1]] && x[1] !== "cancellations"; return `<td class="${hi ? "c-good" : x[1] === "cancellations" && v ? "c-bad" : ""}">${v === null ? "—" : fmt(v, "int")}</td>`; }).join("")}<td>${w && n(w.leads) ? fmt(n(w.new_clients) / n(w.leads) * 100, "pct") : "—"}</td></tr>`).join("")}
+  ${shown.map(({ wk, w }) => `<tr><td>${weekLabel(wk)}</td>${cols.map(x => { const v = w && applies(x[1], wk) ? n(w[x[1]]) : null; const hi = v && v === best[x[1]] && x[1] !== "cancellations"; return `<td class="${hi ? "c-good" : x[1] === "cancellations" && v ? "c-bad" : ""}">${v === null ? "—" : fmt(v, "int")}</td>`; }).join("")}<td>${w && n(w.leads) && n(w.new_clients) <= n(w.leads) ? fmt(n(w.new_clients) / n(w.leads) * 100, "pct") : "—"}</td></tr>`).join("")}
   <tr class="total"><td>Total</td>${cols.map(x => `<td>${fmt(tot[x[1]], "int")}</td>`).join("")}<td>${tot.leads ? fmt(tot.new_clients / tot.leads * 100, "pct") : "—"}</td></tr>
   </tbody></table></div>${wk8.length > 8 ? `<p class="tiny weeks-more">${S.weeksAll ? "" : `Latest 8 of ${wk8.length} weeks. Total covers all of them.`}<button type="button" class="refresh-btn" id="weeks-all">${S.weeksAll ? "Show fewer" : "Show all"}</button></p>` : ""}`;
   box.querySelector("#weeks-all")?.addEventListener("click", () => { S.weeksAll = !S.weeksAll; const y = scrollY; render(); scrollTo(0, y); });
@@ -2726,12 +2733,21 @@ function viewList(main, ch, L, mode = "log") {
     }));
   }
 }
-async function saveListRow(ch, key, data, msg, quiet) { // quiet: daily boxes save without redrawing, so nothing they're mid-way through typing gets wiped
+// numbers that can't happen (13 showed up from 8 booked) would put 163% on Marketing Stats: stop them at save (stress test 10 Dec)
+const LOG_RULES = [["replies", "sent"], ["booked", "sent"], ["stops", "sent"], ["joined", "sent"], ["attended", "booked"], ["replies", "messaged"]];
+const LOG_LABEL = { sent: "Sent", replies: "Replies", booked: "Booked", attended: "Showed up", joined: "New members", stops: "STOP replies", messaged: "Messaged" };
+function logNonsense(d) {
+  for (const [a, b] of LOG_RULES) { const x = d[a], y = d[b]; if (x === "" || y === "" || x == null || y == null || !isFinite(+x) || !isFinite(+y)) continue; if (+x > +y) return `${LOG_LABEL[a]} (${+x}) can't be more than ${LOG_LABEL[b].toLowerCase()} (${+y}). Check the numbers.`; }
+  return null;
+}
+async function saveListRow(ch, key, data, msg, quiet) {
+  const bad = logNonsense(data || {}); if (bad) { toast(bad, true); return; } // quiet: daily boxes save without redrawing, so nothing they're mid-way through typing gets wiped
   try { S.me = await rpc("kpi_save_channel", { p_code: S.code, p_channel: ch, p_key: key, p_data: data }); S.listEdit = S.listEdit || {}; S.listEdit[ch] = null; toast(msg || "Saved"); if (quiet) refreshLogBadges(); else render(); }
   catch (er) { toast("Didn't save. Check your connection and try again.", true); }
 }
 async function saveChannel(ch, key, def, form, base) {
   const data = { ...(base || {}), ...readFields(def.fields, form, "cf-") };
+  const bad = logNonsense(data); if (bad) { toast(bad, true); return false; }
   try { S.me = await rpc("kpi_save_channel", { p_code: S.code, p_channel: ch, p_key: key, p_data: data }); if (S.drafts) delete S.drafts[ch + "|" + key]; S.chEdit = null; toast("Saved"); render(); return true; }
   catch (er) { toast("Didn't save. Check your connection and try again.", true); }
 }
@@ -2765,6 +2781,9 @@ function viewWeek(main, inLog) {
   sec.querySelector("#week-sel").addEventListener("change", e => { S.weekSel = e.target.value; render(); });
   sec.querySelector("#week-form").addEventListener("submit", async e => {
     e.preventDefault(); const data = {}; for (const f of fields) data[f.k] = e.target.querySelector("#f-" + f.k).value;
+    const big = (x, y) => data[x] !== "" && data[y] !== "" && data[x] != null && data[y] != null && +data[x] > +data[y];
+    const bad = big("calls_attended", "calls_booked") ? "Calls attended can't be more than calls booked." : big("trials_attended", "trials_booked") ? "Trials attended can't be more than trials booked." : null;
+    if (bad) { toast(bad + " Check the numbers.", true); return; }
     try { S.me = await rpc("kpi_save_week", { p_code: S.code, p_week: S.weekSel, p_data: data }); toast("Saved " + weekLabel(S.weekSel)); if (!inLog) S.tab = "dash"; render(); }
     catch (er) { toast("Didn't save. Check your connection and try again.", true); }
   });
