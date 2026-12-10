@@ -550,6 +550,8 @@ main.mkt > .log-part + .divided { border-top: 0; padding-top: 4px; }
 .set-worth-row small { font-size: 12px; color: var(--fg-3); }
 .set-wrap .c-acc { color: var(--accent-2); } .set-wrap .c-good { color: var(--good); } .set-wrap .c-ok { color: var(--ok); } .set-wrap .c-bad { color: var(--bad); } .set-wrap .c-none { color: var(--fg-3); }
 .set-conn { display: grid; }
+.meta-steps { margin: 0; padding-left: 20px; display: grid; gap: 6px; } .meta-steps a { color: #A47BFF; } .meta-bid { font-family: ui-monospace, monospace; background: rgba(140,82,255,.16); padding: 2px 6px; border-radius: 6px; } .meta-steps .refresh-btn { margin-left: 4px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .meta-link { display: grid; gap: 8px; padding: 14px 0 2px; border-top: 1px solid var(--line, rgba(255,255,255,.1)); margin-top: 6px; }
 .meta-link label small { display: block; color: var(--fg-2); font-weight: 400; margin-top: 2px; }
 .meta-link-row { display: flex; gap: 8px; flex-wrap: wrap; } .meta-link-row input { flex: 1 1 200px; min-width: 0; } .meta-link-row .btn { flex: none; }
@@ -2938,7 +2940,12 @@ function viewSettings(main) {
       : c.meta?.error ? ["bad", "Meta ads", "Can't read it yet", esc(c.meta.error)]
       : ["none", "Meta ads", "Not connected yet", "Share your ad account with Systems to Scale (view-only), then link it below and it fills itself. Until then, type your ad spend each Monday in the Business Log."],
   ].map(([r, name, state, what]) => `<div class="set-conn-row"><div><b>${name}</b><p class="set-help">${what}</p></div><span class="pill ${r}">${state}</span></div>`).join("")}
-    ${!metaOn(c) && !ro && !adm ? `<div class="meta-link"><label for="s-meta-act"><b>Link your Meta ads</b> <small>Do the partner share first (playbook Step 4). Then paste your ad account ID: the long number under your account name in Ads Manager.</small></label><div class="meta-link-row"><input id="s-meta-act" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="e.g. 1234567890123456" value="${esc((c.meta_ad_account || "").replace(/^act_/, ""))}"><button type="button" class="btn" id="s-meta-go">Link my ads</button></div></div>` : ""}</div>`)}
+    ${!metaOn(c) && !ro && !adm ? `<div class="meta-link"><b>Link your Meta ads</b> <span class="set-help">2 minutes, on a computer.</span>
+      <ol class="meta-steps small"><li><a href="https://business.facebook.com/settings/ad-accounts" target="_blank" rel="noopener">Open your Meta ad account settings</a> and click your ad account.</li>
+      <li>Click <b>Assign partner</b> › share with <b>Business ID</b>: <code class="meta-bid">2120546115137884</code> <button type="button" class="refresh-btn" id="s-meta-copy">Copy</button></li>
+      <li>Tick <b>View performance</b> only, then <b>Assign</b>.</li>
+      <li>Copy your ad account ID (the long number under the account name, or after <b>act=</b> in the address bar) and paste it here.</li></ol>
+      <label for="s-meta-act" class="sr-only">Your ad account ID</label><div class="meta-link-row"><input id="s-meta-act" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="e.g. 1234567890123456" value="${esc((c.meta_ad_account || "").replace(/^act_/, ""))}"><button type="button" class="btn" id="s-meta-go">Link my ads</button></div></div>` : ""}</div>`)}
   ${ro ? "" : `<div class="set-save card"><button class="btn" type="submit">Save settings</button><span class="unsaved-note" hidden>Not saved yet. Tap Save.</span></div>`}
   </form>
   ${adm ? `<form id="adm-form" class="set-form">${card("Robbie only: flow and targets", "this coach's green, amber and red colours", `<p class="set-help" style="margin:-6px 0 0">The coach can't see this card. Nobody sets targets: funnel steps and churn use the S2S coach average once ${BENCH_MIN} coaches have the data, cost per member uses their own most-to-pay figure, the rest are fixed rules. <b>Now</b> is their last 3 months.</p>
@@ -2951,8 +2958,9 @@ function viewSettings(main) {
   main.appendChild(sec);
   sec.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => { const x = document.getElementById(b.dataset.go); x?.scrollIntoView({ block: "center", behavior: "smooth" }); x?.focus({ preventScroll: true }); }));
   const f = sec.querySelector("#set-form"), v = id => f.querySelector("#" + id)?.value ?? "";
+  f.querySelector("#s-meta-copy")?.addEventListener("click", ev => copy("2120546115137884", ev.target));
   f.querySelector("#s-meta-go")?.addEventListener("click", async ev => {
-    const btn = ev.target, acc = f.querySelector("#s-meta-act").value.trim(); if (!acc) { toast("Paste your ad account ID first.", true); return; }
+    const btn = ev.target, raw = f.querySelector("#s-meta-act").value.trim(), acc = (raw.match(/act[=_](\d{8,20})/) || raw.match(/\d{8,20}/) || [raw])[1] ?? (raw.match(/\d{8,20}/) || [raw])[0]; if (!raw) { toast("Paste your ad account ID first.", true); return; }
     btn.disabled = true; btn.textContent = "Checking with Meta…";
     try {
       const res = await fetch(SUPABASE_URL + "/functions/v1/coach-meta-connect", { method: "POST", headers: { "Content-Type": "application/json", apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY }, body: JSON.stringify({ code: S.code, account: acc }) });
