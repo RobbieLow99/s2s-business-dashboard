@@ -1160,17 +1160,16 @@ function crmUser() {
     try { window.parent.postMessage({ message: "REQUEST_USER_DATA" }, "*"); } catch (e) { done(null); }
   });
 }
-async function crmSignIn(fallback) {
+async function crmSignIn() { // inside a CRM the sub-account decides whose dashboard opens: never reuse a remembered one
   app.innerHTML = '<div class="login"><p class="muted">Opening your dashboard…</p></div>';
   const payload = await crmUser();
-  if (!payload) return fallback ? signIn(fallback) : renderLogin();
+  if (!payload) return renderLogin();
   let r = {};
   try {
     const res = await fetch(SUPABASE_URL + "/functions/v1/s2s-app/sso", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ payload }) });
     r = await res.json().catch(() => ({}));
   } catch (e) { return renderLogin("Couldn't reach the dashboard. Check your connection and refresh."); }
-  if (r.ok && r.code) return signIn(r.code);
-  if (r.error === "reserved" && fallback) return signIn(fallback);
+  if (r.ok && r.code) return signIn(r.code, true);
   return renderLogin(r.message || "Couldn't open your dashboard. Refresh and try again.");
 }
 async function boot() {
@@ -1178,7 +1177,7 @@ async function boot() {
   const appMsg = APP_MSG[url.searchParams.get("app")];
   if (appMsg) { url.searchParams.delete("app"); history.replaceState(null, "", url.pathname + url.search + url.hash); setTimeout(() => toast(appMsg, !/installed\./.test(appMsg)), 1200); }
   let inCrm = url.searchParams.get("in") === "crm"; try { inCrm = inCrm || window.self !== window.top; } catch (e) { inCrm = true; }
-  if (inCrm && !fromUrl) { let saved = null; try { saved = localStorage.getItem("s2s_dash_code"); } catch (e) {} return crmSignIn(saved); }
+  if (inCrm && !fromUrl) return crmSignIn();
   // phones keep ?c= in the address, so "Add to Home Screen" saves an icon that opens straight in (a home-screen app has its own storage on iPhone)
   const phone = matchMedia("(pointer: coarse)").matches;
   if (fromUrl && !phone) { url.searchParams.delete("c"); history.replaceState(null, "", url.pathname + url.search + url.hash); }
@@ -1187,11 +1186,11 @@ async function boot() {
   if (phone && !fromUrl) { url.searchParams.set("c", code); history.replaceState(null, "", url.pathname + url.search + url.hash); }
   signIn(code);
 }
-async function signIn(code) {
+async function signIn(code, noRemember) {
   app.innerHTML = '<div class="login"><p class="muted">Loading your numbers…</p></div>';
   try {
     S.me = await rpc("kpi_me", { p_code: code }); S.code = code;
-    try { localStorage.setItem("s2s_dash_code", code); } catch (e) {}
+    if (!noRemember) { try { localStorage.setItem("s2s_dash_code", code); } catch (e) {} }
     if (S.me.is_admin) { S.tab = "s2s"; await loadAdmin(); }
     try { S.bench = await rpc("kpi_benchmarks", { p_code: code }); } catch (e) { S.bench = null; }
   } catch (e) {
