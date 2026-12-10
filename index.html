@@ -550,6 +550,8 @@ main.mkt > .log-part + .divided { border-top: 0; padding-top: 4px; }
 .set-worth-row small { font-size: 12px; color: var(--fg-3); }
 .set-wrap .c-acc { color: var(--accent-2); } .set-wrap .c-good { color: var(--good); } .set-wrap .c-ok { color: var(--ok); } .set-wrap .c-bad { color: var(--bad); } .set-wrap .c-none { color: var(--fg-3); }
 .set-conn { display: grid; }
+.set-phone { display: grid; grid-template-columns: 120px 1fr; gap: 16px; align-items: center; } .set-qr { background: #fff; border-radius: 10px; padding: 6px; width: 120px; height: 120px; } .set-qr svg { width: 100%; height: 100%; display: block; }
+@media (max-width: 700px) { .set-phone { grid-template-columns: 1fr; } .set-qr { display: none; } }
 .meta-steps { margin: 0; padding-left: 20px; display: grid; gap: 6px; } .meta-steps a { color: #A47BFF; } .meta-bid { font-family: ui-monospace, monospace; background: rgba(140,82,255,.16); padding: 2px 6px; border-radius: 6px; } .meta-steps .refresh-btn { margin-left: 4px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .meta-link { display: grid; gap: 8px; padding: 14px 0 2px; border-top: 1px solid var(--line, rgba(255,255,255,.1)); margin-top: 6px; }
@@ -1211,7 +1213,7 @@ function logo() {
 function renderLogin(err, keep) {
   const k = keep || {};
   app.innerHTML = `<div class="wrap login connect"><form class="card" id="connect-form" novalidate>
-    <div class="cn-head">${logo()}<h2>Your Business Dashboard</h2><p class="muted small">Paste your CRM key to get in.</p></div>
+    <div class="cn-head">${logo()}<h2>Your Business Dashboard</h2><p class="muted small">Easiest way in: open your CRM and click <b>Business Dashboard</b> in the left menu. Or paste your CRM key here.</p></div>
     <div class="cn-paste">
       <input id="cn-key" type="password" autocomplete="off" spellcheck="false" aria-label="Your CRM key" value="${esc(k.key || "")}" placeholder="Paste your key (starts pit-)">
       ${k.needUrl ? `<label for="cn-url" class="small"><b>Your CRM's web address</b> <small>Copy it from the address bar while you're in your CRM.</small><input id="cn-url" autocomplete="off" spellcheck="false" value="${esc(k.url || "")}" placeholder="https://app.gohighlevel.com/v2/location/…"></label>` : ""}
@@ -2973,6 +2975,7 @@ function viewSettings(main) {
       <li>Tick <b>View performance</b> only, then <b>Assign</b>.</li>
       <li>Copy your ad account ID (the long number under the account name, or after <b>act=</b> in the address bar) and paste it here.</li></ol>
       <label for="s-meta-act" class="sr-only">Your ad account ID</label><div class="meta-link-row"><input id="s-meta-act" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="e.g. 1234567890123456" value="${esc((c.meta_ad_account || "").replace(/^act_/, ""))}"><button type="button" class="btn" id="s-meta-go">Link my ads</button></div></div>` : ""}</div>`)}
+  ${adm || S.coachPreview ? "" : card("On your phone", "", `<div class="set-phone"><div id="s-qr" class="set-qr"></div><div><p class="set-help" style="margin:0 0 8px">Point your phone's camera at this code and tap the link. Then <b>Share › Add to Home Screen</b> (iPhone) or <b>⋮ › Add to Home screen</b> (Android). It sits on your phone like an app.</p><button type="button" class="refresh-btn" id="s-copy-link" style="margin-left:0">Copy my link</button><p class="tiny muted" style="margin-top:6px">Don't share it. Anyone with it can see your numbers.</p></div></div>`)}
   ${ro ? "" : `<div class="set-save card"><button class="btn" type="submit">Save settings</button><span class="unsaved-note" hidden>Not saved yet. Tap Save.</span></div>`}
   </form>
   ${adm ? `<form id="adm-form" class="set-form">${card("Robbie only: flow and targets", "this coach's green, amber and red colours", `<p class="set-help" style="margin:-6px 0 0">The coach can't see this card. Nobody sets targets: funnel steps and churn use the S2S coach average once ${BENCH_MIN} coaches have the data, cost per member uses their own most-to-pay figure, the rest are fixed rules. <b>Now</b> is their last 3 months.</p>
@@ -2985,6 +2988,9 @@ function viewSettings(main) {
   main.appendChild(sec);
   sec.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => { const x = document.getElementById(b.dataset.go); x?.scrollIntoView({ block: "center", behavior: "smooth" }); x?.focus({ preventScroll: true }); }));
   const f = sec.querySelector("#set-form"), v = id => f.querySelector("#" + id)?.value ?? "";
+  const myLink = "https://dashboard.systemstoscale.co.uk/?c=" + S.code;
+  f.querySelector("#s-copy-link")?.addEventListener("click", ev => copy(myLink, ev.target));
+  const qrBox = f.querySelector("#s-qr"); if (qrBox) { try { const q = qrcode(0, "M"); q.addData(myLink); q.make(); qrBox.innerHTML = q.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); } catch (e) { qrBox.remove(); } }
   f.querySelector("#s-meta-copy")?.addEventListener("click", ev => copy("2120546115137884", ev.target));
   f.querySelector("#s-meta-go")?.addEventListener("click", async ev => {
     const btn = ev.target, raw = f.querySelector("#s-meta-act").value.trim(), acc = (raw.match(/act[=_](\d{8,20})/) || raw.match(/\d{8,20}/) || [raw])[1] ?? (raw.match(/\d{8,20}/) || [raw])[0]; if (!raw) { toast("Paste your ad account ID first.", true); return; }
