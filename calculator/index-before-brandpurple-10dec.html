@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en-GB" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Profit Calculator · Systems to Scale</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" href="/icon/icon-192.png">
+<style>
+  /* ── Systems to Scale ─ navy #0A2540 · teal #00A6A6 ──────────────────
+     Dark is the default: :root carries the dark tokens, so the page opens
+     dark for everyone regardless of their OS setting. An on-brand light
+     set stays available for anyone who flips the viewer's theme toggle.
+     Status colours (green/amber/red) are deliberately NOT brand colours —
+     they have to stay readable as meaning, not decoration. The green leans
+     yellow so it never gets mistaken for the teal accent. */
+  :root{
+    --bg:#060D19; --card:#0B1A2E; --tilebg:#0D1C33; --line:#22304A;
+    --ink:#E6EBF2; --muted:#A9B6C8;
+    --accent:#8C52FF; --accentsoft:#1A1740; --onaccent:#FFFFFF; --accentink:#A47BFF;
+    --profit:#4ADE80; --oksoft:#0F2A22;
+    --warn:#F0B429; --warnsoft:#3A2C10;
+    --loss:#F87171;
+    --large:#CDB8FF; --small:#8C52FF;
+  }
+  :root[data-theme="dark"]{
+    --bg:#060D19; --card:#0B1A2E; --tilebg:#0D1C33; --line:#22304A;
+    --ink:#E6EBF2; --muted:#A9B6C8;
+    --accent:#8C52FF; --accentsoft:#1A1740; --onaccent:#FFFFFF; --accentink:#A47BFF;
+    --profit:#4ADE80; --oksoft:#0F2A22;
+    --warn:#F0B429; --warnsoft:#3A2C10;
+    --loss:#F87171;
+    --large:#CDB8FF; --small:#8C52FF;
+  }
+  :root[data-theme="light"]{
+    --bg:#F1F5F8; --card:#FFFFFF; --tilebg:#F6FAFC; --line:#DBE6ED;
+    --ink:#0A2540; --muted:#4F6E86;
+    --accent:#007371; --accentsoft:#DDF1F1; --onaccent:#FFFFFF; --accentink:#007371;
+    --profit:#3E7020; --oksoft:#EDF7E3;
+    --warn:#A15C07; --warnsoft:#FDF1D8;
+    --loss:#C42B2B;
+    --large:#0A2540; --small:#007371;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:Montserrat,Arial,sans-serif;
+    font-size:15px;line-height:1.5;}
+  .wrap{max-width:1080px;margin:0 auto;padding:28px 20px 60px;}
+  h1{font-size:26px;margin:0 0 4px;letter-spacing:-.3px;}
+  .sub{color:var(--muted);margin:0 0 24px;font-size:14px;}
+  .hdr{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;
+    flex-wrap:wrap;margin:0 0 24px;}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;flex:none;}
+  .seg button{border:0;background:var(--card);color:var(--muted);padding:7px 14px;font-size:13px;
+    cursor:pointer;font-weight:600;font-family:inherit;}
+  .seg button.on{background:var(--accent);color:var(--onaccent);}
+  .seg button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;}
+  .grid{display:grid;gap:18px;}
+  .cols-2{grid-template-columns:1fr 1fr;}
+  @media(max-width:760px){.cols-2{grid-template-columns:1fr;}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:18px 20px;box-shadow:0 1px 2px rgba(20,32,58,.04);}
+  .card h2{font-size:13px;text-transform:uppercase;letter-spacing:.6px;margin:0 0 14px;
+    color:var(--muted);font-weight:700;}
+  .field{display:flex;justify-content:space-between;align-items:center;margin:9px 0;gap:10px;}
+  .field label{font-size:14px;color:var(--ink);}
+  .field input{width:96px;padding:7px 9px;border:1px solid var(--line);border-radius:8px;
+    background:var(--bg);color:var(--ink);font-size:14px;text-align:right;font-variant-numeric:tabular-nums;}
+  .field input:focus{outline:2px solid var(--accent);border-color:var(--accent);}
+  .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:6px;}
+  .tile{background:var(--tilebg);border:1px solid var(--line);border-radius:11px;padding:12px 14px;}
+  .tile .k{font-size:12px;color:var(--muted);margin:0 0 5px;}
+  .tile .v{font-size:22px;font-weight:750;letter-spacing:-.4px;font-variant-numeric:tabular-nums;}
+  .cmprow{display:flex;justify-content:space-between;font-size:13.5px;margin:5px 0;}
+  .cmprow b{font-variant-numeric:tabular-nums;}
+  table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;}
+  th,td{padding:7px 8px;text-align:right;font-size:13.5px;border-bottom:1px solid var(--line);}
+  th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.4px;}
+  th:first-child,td:first-child{text-align:center;}
+  tr.loss td{color:var(--loss);}
+  tr.be td{background:var(--accentsoft);font-weight:600;}
+  .note{font-size:12.5px;color:var(--muted);margin:10px 0 0;padding:9px 11px;background:var(--tilebg);
+    border-radius:8px;border:1px solid var(--line);}
+  .legend{display:flex;gap:16px;font-size:13px;color:var(--muted);margin:2px 0 10px;}
+  .legend span{display:inline-flex;align-items:center;gap:6px;}
+  .dot{width:11px;height:3px;border-radius:2px;display:inline-block;}
+  svg{width:100%;height:auto;display:block;}
+  body{background:radial-gradient(ellipse 80% 340px at 50% 0%,rgba(140,82,255,.30),transparent 72%),var(--bg);}
+  .themetog{display:none;}
+  .brand{font-weight:800;letter-spacing:.22em;font-size:12px;color:#fff;margin:0 0 18px;}
+  .kick{display:inline-block;padding:5px 13px;border-radius:999px;border:1px solid rgba(164,123,255,.5);color:#A47BFF;font-weight:700;font-size:11px;letter-spacing:.16em;text-transform:uppercase;margin:0 0 10px;}
+  h1{font-size:34px;font-weight:800;}
+  .card h2{color:#A47BFF;}
+  .rulebox{margin:0 0 22px;padding:12px 16px;border-left:3px solid #8C52FF;background:#1A1740;color:#E8DCFF;border-radius:0 10px 10px 0;font-size:14px;}
+  .rulebox b{color:#fff;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">SYSTEMS TO SCALE</div>
+  <div class="hdr">
+    <div>
+      <div class="kick">Tier 1 · Business Model</div>
+      <h1>Profit Calculator</h1>
+      <p class="sub" style="margin-bottom:0;">Base-case profitability at every fill level — monthly basis. Edit any number and everything updates live.</p>
+    </div>
+    <div class="seg themetog" role="group" aria-label="Colour theme">
+      <button id="th_dark"  class="on" onclick="setTheme('dark')">Dark</button>
+      <button id="th_light"            onclick="setTheme('light')">Light</button>
+    </div>
+  </div>
+
+  <p class="rulebox"><b>The rule:</b> every group must clear an <b>80% margin when full</b>. If it doesn't, put the price up or bring the cost down. Copy your answers into Section 6 of your Business Model Summary and screenshot this page for each group.</p>
+
+  <!-- INPUTS -->
+  <div class="grid cols-2" style="margin-bottom:18px;">
+    <div class="card">
+      <h2>Large Group — inputs</h2>
+      <div class="field"><label>Membership £ / player / month</label><input id="lg_price" type="number" value="80" min="0"></div>
+      <div class="field"><label>Pitch cost £ / month</label><input id="lg_pitch" type="number" value="130" min="0"></div>
+      <div class="field"><label>Coach cost £ / month</label><input id="lg_coach" type="number" value="0" min="0"></div>
+      <div class="field"><label>Max capacity (players)</label><input id="lg_cap" type="number" value="12" min="1" max="40"></div>
+    </div>
+    <div class="card">
+      <h2>Small Group — inputs</h2>
+      <div class="field"><label>Membership £ / player / month</label><input id="sg_price" type="number" value="120" min="0"></div>
+      <div class="field"><label>Pitch cost £ / month</label><input id="sg_pitch" type="number" value="130" min="0"></div>
+      <div class="field"><label>Coach cost £ / month</label><input id="sg_coach" type="number" value="0" min="0"></div>
+      <div class="field"><label>Max capacity (players)</label><input id="sg_cap" type="number" value="6" min="1" max="40"></div>
+    </div>
+  </div>
+  <p class="note" style="margin:0 0 22px;">Cost per group = <b>pitch + coach</b>, both monthly (a weekly session ≈ your per-session cost × 4.33). The pitch is fixed however many kids attend — which is why margin climbs as the group fills. Running a second small group on the same pitch adds another <b>coach</b>, not another pitch.</p>
+
+  <!-- TILES -->
+  <div class="grid cols-2" style="margin-bottom:18px;">
+    <div class="card"><h2>Large Group — at a glance</h2><div class="tiles" id="lg_tiles"></div></div>
+    <div class="card"><h2>Small Group — at a glance</h2><div class="tiles" id="sg_tiles"></div></div>
+  </div>
+
+  <!-- SAME PITCH COMPARISON -->
+  <div class="card" style="margin-bottom:18px;border:1.5px solid var(--accent);">
+    <h2>Same pitch, player-for-player</h2>
+    <p style="font-size:13.5px;color:var(--muted);margin:-6px 0 12px;">One pitch holds either <b>1 large group</b> or <b>2 small groups</b> — the same kids either way. Here's what each earns from that pitch when full.</p>
+    <div class="field" style="max-width:240px;margin-bottom:6px;"><label>Small groups per pitch</label><input id="sgpp" type="number" value="2" min="1" max="6"></div>
+    <div class="grid cols-2" id="cmp_cards"></div>
+    <p class="note" id="cmp_note"></p>
+  </div>
+
+  <!-- CHART -->
+  <div class="card" style="margin-bottom:18px;">
+    <h2>Monthly profit as the group fills</h2>
+    <div class="legend">
+      <span><i class="dot" style="background:var(--large)"></i>Large Group</span>
+      <span><i class="dot" style="background:var(--small)"></i>Small Group</span>
+      <span><i class="dot" style="background:var(--loss)"></i>break-even line</span>
+    </div>
+    <div id="chart"></div>
+  </div>
+
+  <!-- TABLES -->
+  <div class="grid cols-2" style="margin-bottom:18px;">
+    <div class="card"><h2>Large Group — profit by fill</h2><table id="lg_tbl"></table></div>
+    <div class="card"><h2>Small Group — profit by fill</h2><table id="sg_tbl"></table><p class="note">Past capacity a second small group opens on the same pitch — cost steps up by one coach (not another pitch), so watch profit dip there, then climb as group two fills.</p></div>
+  </div>
+
+  <!-- WILL IT FIT -->
+  <div class="card" style="margin-bottom:18px;border:1.5px solid var(--accent);">
+    <h2>What can your slots realistically make you?</h2>
+    <p style="font-size:13.5px;color:var(--muted);margin:-6px 0 12px;">Use the honest number of kids you expect per group, not a full group. All figures are per month, before tax.</p>
+    <div class="grid cols-2">
+      <div>
+        <div class="field"><label>Running costs not tied to a group £ / month</label><input id="fit_overheads" type="number" value="100" min="0"></div>
+        <div class="field"><label>Group type (uses the inputs above)</label><select id="fit_type" style="width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:transparent;color:inherit;font:inherit;"><option value="lg">Large group</option><option value="sg">Small group</option></select></div>
+        <div class="field"><label>Realistic kids per group</label><input id="fit_kids" type="number" value="6" min="1" max="40"></div>
+      </div>
+      <div>
+        <div class="field"><label>Weekly slots (your time and available pitch time)</label><input id="fit_slots" type="number" value="8" min="0"></div>
+        <div class="field"><label>Kids you already have</label><input id="fit_now" type="number" value="0" min="0"></div>
+        <div class="field"><label>Kids joining each month</label><input id="fit_join" type="number" value="5" min="0"></div>
+        <div class="field"><label>Kids leaving each month</label><input id="fit_leave" type="number" value="1" min="0"></div>
+      </div>
+    </div>
+    <div class="tiles" id="fit_tiles" style="margin-top:12px;"></div>
+    <p class="note" id="fit_verdict" style="font-size:14px;"></p>
+    <p class="note" id="fit_vat"></p>
+  </div>
+
+  <p class="note" style="margin-top:22px;">This calculator answers one question: <b>does the model pay?</b> It shows profit per group, per month, before tax — it deliberately doesn't work out your take-home, because tax, sole trader vs limited company and VAT are questions for your accountant, not a spreadsheet. Your tier prices, bonuses, upfront options and terms are built in the <b>Module 2 Offer Builder</b>.</p>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+/* ---------- theme: dark by default, remembered, shared with the offer builder ---------- */
+const THEME_KEY='s2s-theme';
+function applyTheme(t){
+  document.documentElement.setAttribute('data-theme',t);
+  try{ localStorage.setItem(THEME_KEY,t); }catch(e){}
+  const d=$('th_dark'), l=$('th_light');
+  if(d) d.classList.toggle('on',t==='dark');
+  if(l) l.classList.toggle('on',t==='light');
+}
+/* Only a real click re-renders — the chart reads its line colours from the tokens.
+   At boot the theme is applied bare, before the render helpers exist. */
+function setTheme(t){ applyTheme(t); if(typeof render==='function') render(); }
+(function(){ let t='dark'; try{ t=localStorage.getItem(THEME_KEY)||'dark'; }catch(e){} applyTheme(t); })();
+
+const gbp = n => (n<0?'-£':'£') + Math.abs(Math.round(n)).toLocaleString();
+const pct = n => (n*100).toFixed(1) + '%';
+
+function group(pre){
+  return {
+    price:+$(pre+'_price').value||0,
+    pitch:+$(pre+'_pitch').value||0,
+    coach:+$(pre+'_coach').value||0,
+    cap:Math.max(1,Math.min(40,+$(pre+'_cap').value||1))
+  };
+}
+function rows(g,maxK){
+  maxK=maxK||g.cap;
+  const r=[];
+  for(let k=1;k<=maxK;k++){
+    const groups=Math.ceil(k/g.cap);
+    const cost=g.pitch+groups*g.coach;
+    const rev=k*g.price,profit=rev-cost;
+    r.push({k,rev,cost,profit,margin:rev?profit/rev:0,groups});
+  }
+  return r;
+}
+function breakeven(r){const f=r.find(x=>x.profit>=0);return f?f.k:null;}
+
+function renderTiles(pre,r){
+  const be=breakeven(r), full=r[r.length-1];
+  $(pre+'_tiles').innerHTML =
+    `<div class="tile"><p class="k">Break-even</p><p class="v">${be?be+(be===1?' kid':' kids'):'—'}</p></div>`+
+    `<div class="tile"><p class="k">Profit at full</p><p class="v">${gbp(full.profit)}</p></div>`+
+    `<div class="tile"><p class="k">Margin at full</p><p class="v">${pct(full.margin)}</p></div>`;
+}
+function renderTable(id,r){
+  let h='<tr><th>Kids</th><th>Revenue</th><th>Costs</th><th>Profit</th><th>Margin</th></tr>';
+  const be=breakeven(r);
+  r.forEach(x=>{
+    const cls=x.profit<0?'loss':(x.k===be?'be':'');
+    h+=`<tr class="${cls}"><td>${x.k}</td><td>${gbp(x.rev)}</td><td>${gbp(x.cost)}</td><td>${gbp(x.profit)}</td><td>${pct(x.margin)}</td></tr>`;
+  });
+  $(id).innerHTML=h;
+}
+function renderCompare(lg,sg){
+  const n=Math.max(1,Math.min(6,+$('sgpp').value||1));
+  const L={pl:lg.cap,rev:lg.cap*lg.price,cost:lg.pitch+lg.coach}; L.profit=L.rev-L.cost; L.margin=L.rev?L.profit/L.rev:0;
+  const S={pl:n*sg.cap,rev:n*sg.cap*sg.price,cost:sg.pitch+n*sg.coach}; S.profit=S.rev-S.cost; S.margin=S.rev?S.profit/S.rev:0;
+  const panel=(title,col,o)=>`<div class="card" style="border-left:5px solid ${col};padding:14px 16px;box-shadow:none;">
+    <p style="font-size:12px;color:var(--muted);margin:0 0 8px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;">${title} · ${o.pl} players</p>
+    <div class="cmprow"><span>Revenue</span><b>${gbp(o.rev)}</b></div>
+    <div class="cmprow"><span>Costs</span><b>${gbp(o.cost)}</b></div>
+    <div class="cmprow"><span>Profit</span><b style="color:${o.profit<0?'var(--loss)':'var(--profit)'}">${gbp(o.profit)}</b></div>
+    <div class="cmprow"><span>Margin</span><b>${pct(o.margin)}</b></div></div>`;
+  $('cmp_cards').innerHTML=panel('1 Large Group full',getCss('--large'),L)+panel(n+' Small Groups full',getCss('--small'),S);
+  const diff=S.profit-L.profit, same=S.pl===L.pl, rel=L.profit>0?diff/L.profit:0;
+  $('cmp_note').innerHTML=(same?`Player-for-player (${S.pl} vs ${L.pl}): `:`${S.pl} small-group players vs ${L.pl} large-group players — `)
+    +(diff>=0
+      ?`the small-group model earns <b style="color:var(--profit)">${gbp(diff)} more per pitch each month</b>${rel?` (+${(rel*100).toFixed(0)}%)`:''}. Same pitch, same kids — far more revenue. `
+      :`the large-group model earns <b>${gbp(-diff)} more</b> here — check your small-group membership price. `)
+    +`<span style="color:var(--muted)">Small-group cost = one shared pitch + ${n} coach${n===1?'':'es'} (each group needs its own coach).</span>`;
+}
+function renderChart(rl,rs){
+  const W=1000,H=340,P={l:64,r:20,t:16,b:34};
+  const maxK=Math.max(rl.length,rs.length);
+  const all=[...rl,...rs].map(x=>x.profit);
+  let mn=Math.min(0,...all), mx=Math.max(0,...all);
+  const pad=(mx-mn)*0.08||1; mx+=pad; mn-=pad;
+  const xs=k=>P.l+(k-1)/(Math.max(1,maxK-1))*(W-P.l-P.r);
+  const ys=v=>P.t+(mx-v)/(mx-mn)*(H-P.t-P.b);
+  const line=(r,col)=>{
+    const pts=r.map(x=>`${xs(x.k).toFixed(1)},${ys(x.profit).toFixed(1)}`).join(' ');
+    const dots=r.map(x=>`<circle cx="${xs(x.k).toFixed(1)}" cy="${ys(x.profit).toFixed(1)}" r="3" fill="${col}"/>`).join('');
+    return `<polyline points="${pts}" fill="none" stroke="${col}" stroke-width="2.5"/>${dots}`;
+  };
+  let ticks='';
+  const steps=4;
+  for(let i=0;i<=steps;i++){const v=mn+(mx-mn)*i/steps;const y=ys(v);
+    ticks+=`<line x1="${P.l}" y1="${y}" x2="${W-P.r}" y2="${y}" stroke="var(--line)" stroke-width="1"/>`+
+      `<text x="${P.l-8}" y="${y+4}" text-anchor="end" font-size="12" fill="var(--muted)">${gbp(v)}</text>`;}
+  const zy=ys(0);
+  const zero=`<line x1="${P.l}" y1="${zy}" x2="${W-P.r}" y2="${zy}" stroke="var(--loss)" stroke-width="1.5" stroke-dasharray="5 4"/>`;
+  let xlab='';
+  for(let k=1;k<=maxK;k++){ if(maxK<=12||k===1||k===maxK||k%2===0){
+    xlab+=`<text x="${xs(k)}" y="${H-10}" text-anchor="middle" font-size="12" fill="var(--muted)">${k}</text>`;}}
+  $('chart').innerHTML=`<svg viewBox="0 0 ${W} ${H+8}" role="img" aria-label="Profit versus players">${ticks}${zero}${line(rl,getCss('--large'))}${line(rs,getCss('--small'))}${xlab}</svg>`;
+}
+function getCss(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim();}
+
+function renderFit(lg,sg){
+  const pre=$('fit_type').value, g=pre==='sg'?sg:lg;
+  const over=+$('fit_overheads').value||0;
+  const kids=Math.max(1,Math.min(g.cap,+$('fit_kids').value||1));
+  const slots=+$('fit_slots').value||0, now=+$('fit_now').value||0;
+  const net=(+$('fit_join').value||0)-(+$('fit_leave').value||0);
+  const cost=g.pitch+g.coach, perGroup=kids*g.price-cost;
+  const fullRev=g.cap*g.price, fullMargin=fullRev?(fullRev-cost)/fullRev:0;
+  const monthly=slots*perGroup-over, kidsNeeded=slots*kids;
+  const months=kidsNeeded<=now?0:(net>0?Math.ceil((kidsNeeded-now)/net):null);
+  const tile=(k,v)=>`<div class="tile"><p class="k">${k}</p><p class="v">${v}</p></div>`;
+  $('fit_tiles').innerHTML=tile('Profit per group at '+kids+' kids',gbp(perGroup))+tile('What your slots can make you / month',gbp(monthly))+tile('Kids needed to get there',kidsNeeded)+tile('How long',months===null?'Not growing':(months===0?'Already there':months+(months===1?' month':' months')))+tile('Margin when full',pct(fullMargin));
+  $('fit_verdict').innerHTML=fullMargin<0.8
+    ?`<b style="color:var(--loss)">Price check:</b> a full group only makes a ${pct(fullMargin)} margin, under the 80% test. Your price is too low for your costs, so lift it first.`
+    :(months===null?'<b>You\'re not growing:</b> at those numbers, as many kids leave as join, so you\'d never get there. Bring in more kids or keep them longer.':'Does that work for you? If not, pull a lever: lift your price, fill your groups fuller, find more pitch time or bring in another coach.');
+  const monthlyIn=kidsNeeded*g.price;
+  $('fit_vat').innerHTML=monthlyIn>=7000?`<b>VAT check:</b> this plan brings in about ${gbp(monthlyIn)} a month. The VAT registration threshold is around £90,000 a year (about £7,500 a month), and the figure moves. Speak to your accountant before you set your prices.`:'';
+}
+function render(){
+  const lg=group('lg'), sg=group('sg');
+  const rl=rows(lg), rs=rows(sg, 2*sg.cap);
+  renderTiles('lg',rl); renderTiles('sg',rs);
+  renderTable('lg_tbl',rl); renderTable('sg_tbl',rs);
+  renderCompare(lg,sg);
+  renderChart(rl,rs);
+  renderFit(lg,sg);
+}
+document.querySelectorAll('input,select').forEach(el=>el.addEventListener('input',render));
+render();
+</script>
+</body>
+</html>

@@ -20,7 +20,7 @@
 :root {
   --bg: #060D19; --bg-2: #0B1A2E; --panel: #0E1F36; --line: #1C3150;
   --fg: #FFFFFF; --fg-2: #A9B6C8; --fg-3: #6B7C93;
-  --accent: #8C52FF; --accent-2: #A47BFF; --accent-deep: #7038E6;
+  --accent: #8C52FF; --accent-2: #8C52FF; --accent-deep: #7038E6;
   --good: #2BC48A; --ok: #F2B33D; --bad: #F0566A;
   --font: "Montserrat", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   color-scheme: dark;
@@ -79,7 +79,7 @@ input[type="number"] { font-variant-numeric: tabular-nums; }
 .kpi-foot { font-size: 12px; color: var(--fg-3); display: flex; gap: 8px; flex-wrap: wrap; justify-content: space-between; }
 .up { color: var(--good); } .down { color: var(--bad); }
 
-.monday { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; justify-content: space-between; background: linear-gradient(135deg, rgba(164,123,255,.18), rgba(112,56,230,.10)); border: 1px solid rgba(140,82,255,.5); border-radius: 14px; padding: 14px 18px; }
+.monday { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; justify-content: space-between; background: linear-gradient(135deg, rgba(140,82,255,.18), rgba(112,56,230,.10)); border: 1px solid rgba(140,82,255,.5); border-radius: 14px; padding: 14px 18px; }
 .monday form { display: flex; gap: 10px; align-items: center; }
 .monday input { width: 130px; }
 
@@ -462,18 +462,18 @@ details.more[open] > summary { margin-bottom: 14px; }
 .cn-paste { display: grid; gap: 12px; }
 .cn-paste input { font-size: 16px; min-height: 50px; }
 .cn-go { width: 100%; min-height: 50px; }
-.cn-how { border: 1px solid rgba(164,123,255,.25); border-radius: 12px; padding: 12px 14px; background: rgba(140,82,255,.06); }
+.cn-how { border: 1px solid rgba(140,82,255,.25); border-radius: 12px; padding: 12px 14px; background: rgba(140,82,255,.06); }
 .cn-how summary { cursor: pointer; list-style: none; display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; justify-content: center; }
 .cn-how summary::-webkit-details-marker { display: none; }
-.cn-how summary span { color: #A47BFF; text-decoration: underline; text-underline-offset: 3px; }
+.cn-how summary span { color: #8C52FF; text-decoration: underline; text-underline-offset: 3px; }
 .cn-how[open] summary { justify-content: flex-start; margin-bottom: 6px; }
 .cn-how .cn-pc { margin: 0 0 8px; }
 .cn-how ol { margin: 0 0 8px; padding-left: 20px; display: block; }
 .cn-how ol > li { margin-bottom: 8px; }
 .scope-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-.scope-chips span { font-size: 12px; padding: 4px 9px; border-radius: 999px; background: rgba(140,82,255,.16); border: 1px solid rgba(164,123,255,.3); white-space: nowrap; }
+.scope-chips span { font-size: 12px; padding: 4px 9px; border-radius: 999px; background: rgba(140,82,255,.16); border: 1px solid rgba(140,82,255,.3); white-space: nowrap; }
 .cn-foot { text-align: center; margin: 0; }
-.cn-qr { display: grid; grid-template-columns: 120px 1fr; gap: 16px; align-items: center; padding-top: 14px; border-top: 1px solid rgba(164,123,255,.2); }
+.cn-qr { display: grid; grid-template-columns: 120px 1fr; gap: 16px; align-items: center; padding-top: 14px; border-top: 1px solid rgba(140,82,255,.2); }
 .cn-qr #cn-qr-img { background: #fff; border-radius: 10px; padding: 6px; width: 120px; height: 120px; }
 .cn-qr svg { width: 100%; height: 100%; display: block; }
 @media (max-width: 700px) { .cn-qr { display: none; } }
@@ -520,7 +520,7 @@ details.more[open] > summary { margin-bottom: 14px; }
 .log-switch button span:nth-child(2) { display: grid; gap: 2px; flex: 1; min-width: 0; } .log-switch b { font-size: 17px; color: var(--fg); } .log-switch small { font-size: 12px; color: var(--fg-3); }
 .log-switch button .pill { flex: none; }
 .log-switch .ls-ico { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 14px; background: var(--bg-2); color: var(--fg-2); border: 1px solid var(--line); }
-.log-switch button[aria-selected="true"] { background: linear-gradient(135deg, rgba(140,82,255,.28), rgba(140,82,255,.08)), var(--panel); border-color: var(--accent-2); box-shadow: 0 0 0 1px rgba(164,123,255,.35); }
+.log-switch button[aria-selected="true"] { background: linear-gradient(135deg, rgba(140,82,255,.28), rgba(140,82,255,.08)), var(--panel); border-color: var(--accent-2); box-shadow: 0 0 0 1px rgba(140,82,255,.35); }
 .log-switch button[aria-selected="true"] .ls-ico { background: linear-gradient(135deg, var(--accent-2), var(--accent-deep)); color: #fff; border-color: transparent; } .log-switch button[aria-selected="true"] small { color: var(--fg-2); }
 @media (max-width: 600px) { .log-switch button { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; padding: 12px 10px; gap: 4px 8px; min-height: 64px; } .log-switch button > .ls-ico { grid-column: 1; grid-row: 1 / span 2; } .log-switch button > span:nth-child(2) { grid-column: 2; grid-row: 1; } .log-switch button > span:nth-child(2):last-child { grid-row: 1 / span 2; } .log-switch button > .pill { grid-column: 2; grid-row: 2; justify-self: start; font-size: 10px; padding: 2px 7px; margin: 0; } .log-switch .ls-ico { width: 26px; height: 26px; font-size: 12px; } .log-switch b { font-size: 15px; } .log-switch small { display: none; } }
 .log-steps.two { grid-template-columns: repeat(2, 1fr); } .log-steps.one { grid-template-columns: 1fr; }
@@ -552,7 +552,7 @@ main.mkt > .log-part + .divided { border-top: 0; padding-top: 4px; }
 .set-conn { display: grid; }
 .set-phone { display: grid; grid-template-columns: 120px 1fr; gap: 16px; align-items: center; } .set-qr { background: #fff; border-radius: 10px; padding: 6px; width: 120px; height: 120px; } .set-qr svg { width: 100%; height: 100%; display: block; }
 @media (max-width: 700px) { .set-phone { grid-template-columns: 1fr; } .set-qr { display: none; } }
-.meta-steps { margin: 0; padding-left: 20px; display: grid; gap: 6px; } .meta-steps a { color: #A47BFF; } .meta-bid { font-family: ui-monospace, monospace; background: rgba(140,82,255,.16); padding: 2px 6px; border-radius: 6px; } .meta-steps .refresh-btn { margin-left: 4px; }
+.meta-steps { margin: 0; padding-left: 20px; display: grid; gap: 6px; } .meta-steps a { color: #8C52FF; } .meta-bid { font-family: ui-monospace, monospace; background: rgba(140,82,255,.16); padding: 2px 6px; border-radius: 6px; } .meta-steps .refresh-btn { margin-left: 4px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .meta-link { display: grid; gap: 8px; padding: 14px 0 2px; border-top: 1px solid var(--line, rgba(255,255,255,.1)); margin-top: 6px; }
 .meta-link label small { display: block; color: var(--fg-2); font-weight: 400; margin-top: 2px; }
@@ -1208,7 +1208,7 @@ function brandMark(c) {
   return url && /^https:\/\//.test(url) ? `<img class="coach-logo" src="${esc(url)}" alt="" onerror="this.replaceWith(document.createRange().createContextualFragment(window.__s2sLogo))">` : logo();
 }
 function logo() {
-  return `<svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#7038E6"/><stop offset="1" stop-color="#A47BFF"/></linearGradient></defs><path d="M16 3 L29 27 H3 Z" fill="none" stroke="url(#lg)" stroke-width="2.2" stroke-linejoin="round"/><path d="M8.2 21.5 H23.8 M10.8 16.8 H21.2 M13.4 12.1 H18.6" stroke="url(#lg)" stroke-width="2" stroke-linecap="round"/></svg>`;
+  return `<svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#7038E6"/><stop offset="1" stop-color="#8C52FF"/></linearGradient></defs><path d="M16 3 L29 27 H3 Z" fill="none" stroke="url(#lg)" stroke-width="2.2" stroke-linejoin="round"/><path d="M8.2 21.5 H23.8 M10.8 16.8 H21.2 M13.4 12.1 H18.6" stroke="url(#lg)" stroke-width="2" stroke-linecap="round"/></svg>`;
 }
 function renderLogin(err, keep) {
   const k = keep || {};
@@ -1318,7 +1318,7 @@ function spark(vals, opts = {}) {
   const sx = i => 2 + (W - 4) * i / (v.length - 1), sy = y => H - 3 - (H - 8) * (max === min ? .5 : (y - min) / (max - min));
   const line = pts.map((p, j) => (j ? "L" : "M") + sx(p[0]).toFixed(1) + " " + sy(p[1]).toFixed(1)).join(" ");
   const area = line + ` L${sx(pts[pts.length - 1][0]).toFixed(1)} ${H} L${sx(pts[0][0]).toFixed(1)} ${H} Z`;
-  const last = pts[pts.length - 1], col = opts.colour || "#A47BFF";
+  const last = pts[pts.length - 1], col = opts.colour || "#8C52FF";
   return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${area}" fill="${col}" opacity=".14"/><path d="${line}" fill="none" stroke="${col}" stroke-width="1.8" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><circle cx="${sx(last[0])}" cy="${sy(last[1])}" r="2.6" fill="#fff"/></svg>`;
 }
 function bigTile(label, value, foot, sparkHtml, r, d) {
@@ -1738,10 +1738,10 @@ function membersChart(hist, goal, money) {
   const line = pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" ");
   const area = line + ` L${pts[pts.length - 1][0]} ${H - B} L${pts[0][0]} ${H - B} Z`;
   card.innerHTML = `<svg class="chart" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${money ? "Recurring revenue" : "Paying members"} over time">
-    <defs><linearGradient id="mg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A47BFF" stop-opacity=".35"/><stop offset="1" stop-color="#A47BFF" stop-opacity="0"/></linearGradient></defs>
+    <defs><linearGradient id="mg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8C52FF" stop-opacity=".35"/><stop offset="1" stop-color="#8C52FF" stop-opacity="0"/></linearGradient></defs>
     ${drawGoal ? `<line x1="${L}" x2="${W - Rr}" y1="${y(drawGoal)}" y2="${y(drawGoal)}" stroke="#2BC48A" stroke-dasharray="5 5" stroke-width="1.5"/>${(() => { const left = Math.abs(val(hist[0]) - drawGoal) > Math.abs(val(hist[hist.length - 1]) - drawGoal); return `<text x="${left ? L : W - Rr}" y="${y(drawGoal) - 6}" text-anchor="${left ? "start" : "end"}" style="fill:#2BC48A">target ${show(drawGoal)}</text>`; })()}` : ""}
-    <path d="${area}" fill="url(#mg)"/><path d="${line}" fill="none" stroke="#A47BFF" stroke-width="3" stroke-linejoin="round"/>
-    ${hist.map((m, i) => `<g><title>${m.full || monthLabel(m.month)}: ${show(val(m))}${money ? (has(m.members) ? `, ${fmt(m.members, "int")} members` : "") : " members"}</title><circle cx="${x(i)}" cy="${y(val(m))}" r="${i === hist.length - 1 ? 6 : 4}" fill="${i === hist.length - 1 ? "#fff" : "#A47BFF"}"/>
+    <path d="${area}" fill="url(#mg)"/><path d="${line}" fill="none" stroke="#8C52FF" stroke-width="3" stroke-linejoin="round"/>
+    ${hist.map((m, i) => `<g><title>${m.full || monthLabel(m.month)}: ${show(val(m))}${money ? (has(m.members) ? `, ${fmt(m.members, "int")} members` : "") : " members"}</title><circle cx="${x(i)}" cy="${y(val(m))}" r="${i === hist.length - 1 ? 6 : 4}" fill="${i === hist.length - 1 ? "#fff" : "#8C52FF"}"/>
       <text x="${x(i)}" y="${y(val(m)) - 11}" text-anchor="middle" style="fill:#fff;font-weight:800;font-size:12px">${show(val(m))}</text>
       <text x="${x(i)}" y="${H - 26}" text-anchor="middle">${m.label || monthShort(m.month)}</text>
       ${money && has(m.members) ? `<text x="${x(i)}" y="${H - 8}" text-anchor="middle" style="fill:#A9B6C8;font-weight:700">${fmt(m.members, "int")}<tspan class="m-word"> members</tspan></text>` : ""}</g>`).join("")}
@@ -2247,10 +2247,10 @@ function spendChart(pts, sy) {
   const ys = v => Tt + (H - Tt - B) * (1 - v / maxS), yc = v => Tt + (H - Tt - B) * (1 - v / maxC);
   const line = cpl.map((v, i) => v === null ? null : [x(i), yc(v)]).filter(Boolean).map((p, j) => (j ? "L" : "M") + p[0] + " " + p[1]).join(" ");
   card.innerHTML = `<svg class="chart" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Weekly ad spend and cost per lead">
-    ${[0, .5, 1].map(f => `<line x1="${L}" x2="${W - Rr}" y1="${ys(maxS * f)}" y2="${ys(maxS * f)}" stroke="#1C3150"/><text x="${L - 6}" y="${ys(maxS * f) + 3}" text-anchor="end">£${Math.round(maxS * f)}</text><text x="${W - Rr + 6}" y="${yc(maxC * f) + 3}" style="fill:#A47BFF">£${(maxC * f).toFixed(0)}</text>`).join("")}
+    ${[0, .5, 1].map(f => `<line x1="${L}" x2="${W - Rr}" y1="${ys(maxS * f)}" y2="${ys(maxS * f)}" stroke="#1C3150"/><text x="${L - 6}" y="${ys(maxS * f) + 3}" text-anchor="end">£${Math.round(maxS * f)}</text><text x="${W - Rr + 6}" y="${yc(maxC * f) + 3}" style="fill:#8C52FF">£${(maxC * f).toFixed(0)}</text>`).join("")}
     ${pts.map((p, i) => `<g><title>${weekLabel(p.wk)}: ${sp[i] === null ? "no spend entered" : "£" + sp[i]} · ${al[i]} ad leads${cpl[i] !== null ? " · £" + cpl[i].toFixed(2) + " per lead" : ""}</title>${sp[i] !== null ? `<rect x="${x(i) - bw / 2}" y="${ys(sp[i])}" width="${bw}" height="${H - B - ys(sp[i])}" rx="3" fill="#2A3F5F"/>` : ""}${i % 2 ? `<text x="${x(i)}" y="${H - 7}" text-anchor="middle">${parseISO(p.wk).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}</text>` : ""}</g>`).join("")}
-    ${line ? `<path d="${line}" fill="none" stroke="#A47BFF" stroke-width="2.5"/>` : ""}
-    ${cpl.map((v, i) => v === null ? "" : `<circle cx="${x(i)}" cy="${yc(v)}" r="3.5" fill="#A47BFF"/>`).join("")}
+    ${line ? `<path d="${line}" fill="none" stroke="#8C52FF" stroke-width="2.5"/>` : ""}
+    ${cpl.map((v, i) => v === null ? "" : `<circle cx="${x(i)}" cy="${yc(v)}" r="3.5" fill="#8C52FF"/>`).join("")}
   </svg>`;
   return card;
 }
@@ -3407,10 +3407,10 @@ function s2sFollowChart(AM) {
   const maxF = Math.max(5, ...pts.map(p => n(p[1]))) * 1.15, maxS = Math.max(10, ...pts.map(p => spendBy[p[0]] || 0)) * 1.15;
   const yF = v => T + (H - T - B) * (1 - v / maxF), yS = v => T + (H - T - B) * (1 - v / maxS);
   const line = pts.map((p, i) => `${i ? "L" : "M"}${L + band * i + band / 2} ${yS(spendBy[p[0]] || 0)}`).join(" ");
-  return `<div class="card" style="margin-top:14px"><p class="tiny" style="margin:0 0 6px"><b>New followers per day</b> (bars) against <span style="color:#A47BFF">follower-ad spend</span> (line)</p><svg class="chart follow-chart" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="New followers per day and follower ad spend" style="max-height:220px">
+  return `<div class="card" style="margin-top:14px"><p class="tiny" style="margin:0 0 6px"><b>New followers per day</b> (bars) against <span style="color:#8C52FF">follower-ad spend</span> (line)</p><svg class="chart follow-chart" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="New followers per day and follower ad spend" style="max-height:220px">
     ${pts.map((p, i) => { const x0 = L + band * i + band / 2, v = n(p[1]), s = spendBy[p[0]] || 0; return `<g><title>${shortDate(p[0])}: ${v} new follower${v === 1 ? "" : "s"} · £${s.toFixed(2)} on follower ads${v && s ? ` · £${(s / v).toFixed(2)} per follow` : ""}</title><rect x="${x0 - bw / 2}" y="${yF(v)}" width="${bw}" height="${H - B - yF(v)}" rx="2" fill="#2A3F5F"/>${i % 4 === 0 ? `<text x="${x0}" y="${H - 6}" text-anchor="middle">${parseISO(p[0]).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}</text>` : ""}</g>`; }).join("")}
-    <path d="${line}" fill="none" stroke="#A47BFF" stroke-width="2"/>
-    <text x="${L - 6}" y="${yF(maxF / 1.15) + 3}" text-anchor="end">${Math.round(maxF / 1.15)}</text><text x="${W - R + 6}" y="${yS(maxS / 1.15) + 3}" style="fill:#A47BFF">£${Math.round(maxS / 1.15)}</text>
+    <path d="${line}" fill="none" stroke="#8C52FF" stroke-width="2"/>
+    <text x="${L - 6}" y="${yF(maxF / 1.15) + 3}" text-anchor="end">${Math.round(maxF / 1.15)}</text><text x="${W - R + 6}" y="${yS(maxS / 1.15) + 3}" style="fill:#8C52FF">£${Math.round(maxS / 1.15)}</text>
   </svg></div>`;
 }
 function s2sPeople(AM) {
