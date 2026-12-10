@@ -1698,7 +1698,7 @@ function membersChart(hist, goal, money) {
   const area = line + ` L${pts[pts.length - 1][0]} ${H - B} L${pts[0][0]} ${H - B} Z`;
   card.innerHTML = `<svg class="chart" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${money ? "Recurring revenue" : "Paying members"} over time">
     <defs><linearGradient id="mg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A47BFF" stop-opacity=".35"/><stop offset="1" stop-color="#A47BFF" stop-opacity="0"/></linearGradient></defs>
-    ${drawGoal ? `<line x1="${L}" x2="${W - Rr}" y1="${y(drawGoal)}" y2="${y(drawGoal)}" stroke="#2BC48A" stroke-dasharray="5 5" stroke-width="1.5"/><text x="${W - Rr}" y="${y(drawGoal) - 5}" text-anchor="end" style="fill:#2BC48A">target ${show(drawGoal)}</text>` : ""}
+    ${drawGoal ? `<line x1="${L}" x2="${W - Rr}" y1="${y(drawGoal)}" y2="${y(drawGoal)}" stroke="#2BC48A" stroke-dasharray="5 5" stroke-width="1.5"/>${(() => { const left = Math.abs(val(hist[0]) - drawGoal) > Math.abs(val(hist[hist.length - 1]) - drawGoal); return `<text x="${left ? L : W - Rr}" y="${y(drawGoal) - 6}" text-anchor="${left ? "start" : "end"}" style="fill:#2BC48A">target ${show(drawGoal)}</text>`; })()}` : ""}
     <path d="${area}" fill="url(#mg)"/><path d="${line}" fill="none" stroke="#A47BFF" stroke-width="3" stroke-linejoin="round"/>
     ${hist.map((m, i) => `<g><title>${m.full || monthLabel(m.month)}: ${show(val(m))}${money ? (has(m.members) ? `, ${fmt(m.members, "int")} members` : "") : " members"}</title><circle cx="${x(i)}" cy="${y(val(m))}" r="${i === hist.length - 1 ? 6 : 4}" fill="${i === hist.length - 1 ? "#fff" : "#A47BFF"}"/>
       <text x="${x(i)}" y="${y(val(m)) - 11}" text-anchor="middle" style="fill:#fff;font-weight:800;font-size:12px">${show(val(m))}</text>
