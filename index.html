@@ -448,6 +448,20 @@ details.more[open] > summary { margin-bottom: 14px; }
 .empty { text-align: center; padding: 36px 18px; display: grid; gap: 10px; justify-items: center; }
 .login { min-height: 80vh; display: grid; place-items: center; }
 .login .card { max-width: 420px; width: 100%; display: grid; gap: 16px; padding: 28px; }
+.login.connect .card { max-width: 560px; }
+.connect-cta { border-top: 1px solid var(--line, rgba(255,255,255,.1)); padding-top: 14px; display: grid; gap: 6px; }
+.connect-step { display: grid; grid-template-columns: 26px 1fr; gap: 10px; align-items: start; }
+.connect-step > div { display: grid; gap: 10px; }
+.cs-n { width: 24px; height: 24px; border-radius: 50%; background: #8C52FF; color: #fff; font-weight: 800; font-size: 12px; display: grid; place-items: center; }
+.connect-step ol { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
+.scope-list { margin: 6px 0 0; padding-left: 16px; columns: 2; column-gap: 18px; }
+.scope-list li { break-inside: avoid; }
+.cn-flow { border: 0; padding: 0; margin: 0; display: grid; gap: 6px; }
+.cn-flow legend { font-weight: 600; margin-bottom: 4px; padding: 0; }
+.cn-flow label { display: flex !important; grid-template-columns: none; justify-content: flex-start; gap: 10px; align-items: center; font-weight: 400; text-align: left; }
+.cn-flow input[type=radio] { width: 18px; height: 18px; min-height: 0; margin: 0; padding: 0; flex: none; accent-color: #8C52FF; }
+.cn-err { color: var(--bad); }
+@media (max-width: 520px) { .scope-list { columns: 1; } }
 .msg { display: grid; gap: 10px; }
 .msg-head { display: flex; justify-content: space-between; gap: 10px; align-items: center; flex-wrap: wrap; }
 .msg-head h3 { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
@@ -1108,7 +1122,7 @@ async function signIn(code) {
     try { S.bench = await rpc("kpi_benchmarks", { p_code: code }); } catch (e) { S.bench = null; }
   } catch (e) {
     if (/invalid_code/.test(e.message)) { try { localStorage.removeItem("s2s_dash_code"); } catch (er) {} }
-    return renderLogin(/invalid_code/.test(e.message) ? "That link isn't recognised. Use the link Robbie sent you, or ask him for a new one." : "Couldn't reach the dashboard. Check your connection and try again.");
+    return renderLogin(/invalid_code/.test(e.message) ? "That link isn't recognised. Lost your link? Tap Connect my dashboard below and you'll get it back." : "Couldn't reach the dashboard. Check your connection and try again.");
   }
   render(); // outside the try: a drawing bug shows in the console instead of logging people out
 }
@@ -1123,11 +1137,60 @@ function logo() {
 }
 function renderLogin(err) {
   app.innerHTML = `<div class="wrap login"><form class="card" id="login-form">${logo()}
-    <div style="display:grid;gap:6px"><h2>Business Dashboard</h2><p class="muted small">Open the private link Robbie sent you, or paste your access code below.</p></div>
+    <div style="display:grid;gap:6px"><h2>Business Dashboard</h2><p class="muted small">Open your private dashboard link, or paste your access code below.</p></div>
     <label for="code-input">Access code<input id="code-input" autocomplete="off" spellcheck="false" placeholder="32-character code"></label>
     ${err ? `<p class="small" style="color:var(--bad)">${esc(err)}</p>` : ""}
-    <button class="btn" type="submit">Open my dashboard</button></form></div>`;
+    <button class="btn" type="submit">Open my dashboard</button>
+    <div class="connect-cta"><b>New here, or lost your link?</b><p class="small muted">Connect your CRM in 5 minutes and get your private link straight away.</p><button class="btn-ghost" type="button" id="go-connect">Connect my dashboard</button></div></form></div>`;
   document.getElementById("login-form").addEventListener("submit", e => { e.preventDefault(); const v = document.getElementById("code-input").value.trim().replace(/^.*[?&]c=/, ""); if (v) signIn(v); });
+  document.getElementById("go-connect").addEventListener("click", () => { renderConnect(); scrollTo(0, 0); });
+}
+/* Coaches connect themselves (Robbie 10 Dec): read-only key + CRM web address -> coach-connect checks it and returns their code */
+const CONNECT_SCOPES = ["View Locations", "View Opportunities", "View Calendars", "View Calendar Events", "payments/subscriptions.readonly", "View Payment Transactions", "View Conversations", "View Conversation Messages", "View Contacts"];
+function renderConnect(err, keep) {
+  const k = keep || {};
+  app.innerHTML = `<div class="wrap login connect"><form class="card" id="connect-form" novalidate>${logo()}
+    <div style="display:grid;gap:6px"><h2>Connect your dashboard</h2><p class="muted small">Your CRM fills your dashboard in by itself. This gives it read-only access: it can see your numbers but never change or send anything.</p></div>
+    <div class="connect-step"><span class="cs-n">1</span><div><b>Make a read-only key in your CRM</b>
+      <ol class="small"><li>On a computer, open your CRM and click <b>Settings</b> › <b>Private Integrations</b> › <b>Create new integration</b>.</li>
+      <li>Name it <b>S2S Business Dashboard</b>. Click <b>Next</b>.</li>
+      <li>Under Scopes, tick these 9. Type each one in the box to find it:<ul class="scope-list">${CONNECT_SCOPES.map(x => `<li>${esc(x)}</li>`).join("")}</ul></li>
+      <li>Click <b>Create</b>, then <b>Copy</b> next to the key. Paste it below <b>straight away</b>: your CRM only shows it once.</li></ol></div></div>
+    <div class="connect-step"><span class="cs-n">2</span><div><b>Fill these in</b>
+      <label for="cn-name">Your name<input id="cn-name" autocomplete="name" value="${esc(k.name || "")}" placeholder="e.g. Alfie Stone"></label>
+      <label for="cn-url">Your CRM's web address <small>Click the address bar while you're in your CRM, copy, paste. It has /location/ in it.</small><input id="cn-url" autocomplete="off" spellcheck="false" value="${esc(k.url || "")}" placeholder="https://app.gohighlevel.com/v2/location/…"></label>
+      <label for="cn-key">Your key <small>Starts with pit-</small><input id="cn-key" type="password" autocomplete="off" spellcheck="false" value="${esc(k.key || "")}" placeholder="pit-…"></label>
+      <fieldset class="cn-flow"><legend>How do parents book with you?</legend>
+        <label><input type="radio" name="cn-flow" value="call" ${k.flow !== "nocall" ? "checked" : ""}> A discovery call first, then a trial</label>
+        <label><input type="radio" name="cn-flow" value="nocall" ${k.flow === "nocall" ? "checked" : ""}> Straight into a trial, no call</label></fieldset></div></div>
+    ${err ? `<p class="small cn-err">${esc(err)}</p>` : ""}
+    <button class="btn" type="submit" id="cn-go">Connect my dashboard</button>
+    <button class="btn-ghost" type="button" id="cn-back">Back</button></form></div>`;
+  document.getElementById("cn-back").addEventListener("click", () => renderLogin());
+  document.getElementById("connect-form").addEventListener("submit", async e => {
+    e.preventDefault();
+    const v = { name: document.getElementById("cn-name").value.trim(), url: document.getElementById("cn-url").value.trim(), key: document.getElementById("cn-key").value.trim(), flow: (document.querySelector('input[name="cn-flow"]:checked') || {}).value };
+    if (!v.name || !v.url || !v.key) return renderConnect("Fill in all three boxes.", v);
+    const btn = document.getElementById("cn-go"); btn.disabled = true; btn.textContent = "Checking your CRM… (about 10 seconds)";
+    let r;
+    try {
+      const res = await fetch(SUPABASE_URL + "/functions/v1/coach-connect", { method: "POST", headers: { "Content-Type": "application/json", apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY }, body: JSON.stringify(v) });
+      r = await res.json().catch(() => ({}));
+    } catch (er) { return renderConnect("Couldn't reach the dashboard. Check your connection and try again.", v); }
+    if (!r || !r.ok) return renderConnect((r && r.message) || "Something went wrong. Try again, or message Robbie on Circle.", v);
+    renderConnected(r);
+  });
+}
+function renderConnected(r) {
+  const link = location.origin + location.pathname + "?c=" + r.code;
+  try { localStorage.setItem("s2s_dash_code", r.code); } catch (e) {}
+  app.innerHTML = `<div class="wrap login"><div class="card">${logo()}
+    <div style="display:grid;gap:6px"><h2>${r.existing ? "You're connected" : "Your dashboard is ready"}</h2><p class="muted small">${r.existing ? "This CRM was already connected, so here's your link again. Your new key is saved." : "Your numbers are loading from your CRM now. Give it 10 minutes for everything to fill in."}</p></div>
+    <label>Your private link <small>Bookmark it, and add it to your phone's home screen. Don't share it: anyone with it can see your numbers.</small><input id="cn-link" readonly value="${esc(link)}"></label>
+    <button class="btn-ghost" type="button" id="cn-copy">Copy my link</button>
+    <button class="btn" type="button" id="cn-open">Open my dashboard</button></div></div>`;
+  document.getElementById("cn-copy").addEventListener("click", async ev => { try { await navigator.clipboard.writeText(link); ev.target.textContent = "Copied"; } catch (e) { const i = document.getElementById("cn-link"); i.select(); } });
+  document.getElementById("cn-open").addEventListener("click", () => { history.replaceState(null, "", location.pathname + "?c=" + r.code); boot(); });
 }
 
 /* ---- shell ---- */
