@@ -228,6 +228,8 @@ function copyResults(){
     L.push(`- Profit ${money(c.profit)} a month, margin ${pct(c.margin)}: ${c.pass?'PASSES':'UNDER TARGET'}`);
     {const be=c.cost>0&&num(s.price)?Math.ceil(c.cost/num(s.price)):0,hit=num(s.price)?Math.ceil(c.need/num(s.price)-1e-9):0;
      L.push(`- Breaks even at ${be} player${be===1?'':'s'}${hit<=num(s.cap)?`. Hits 80% at ${hit} players`:'. Never hits 80%, even full'}`);}
+    L.push('- Fill table (players: revenue / costs / profit / margin):');
+    for(let n=1;n<=num(s.cap);n++){const r=n*num(s.price),pr=r-c.cost;L.push(`  ${n}: ${money(r)} / ${money(c.cost)} / ${money(pr)} / ${r?pct(pr/r):'-'}`);}
     if(!c.pass&&c.players)L.push(`- To pass: price up by at least ${money(Math.ceil(c.rise))} per player, or pitch cost down by ${money(Math.ceil(c.venue-c.maxVenue))} a month`);
     L.push('');});
   const txt=L.join('\n');
